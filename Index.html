@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aroma Coffee · Dashboard Gerencial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --paper:#F5F2EC; --card:#FFFFFF; --ink:#17253F; --azul:#1F3864; --azul2:#2E74B5;
+  --espresso:#5A3A24; --line:#E4DFD5; --muted:#6E6A61; --soft:#EFEAE1;
+  --ok:#2E7D32; --warn:#DE9B0E; --bad:#C62828; --badbg:#FBEDED; --warnbg:#FBF3E0; --okbg:#EAF3EA;
+  --neutralbar:#C8C1B3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+.num{font-family:'Archivo',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+
+/* ---------- Header ---------- */
+header{background:var(--card);border-bottom:3px solid var(--espresso);position:sticky;top:0;z-index:50}
+.hrow{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:10px 20px}
+.brand{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.brand .cup{width:26px;height:26px;border-radius:50%;background:var(--espresso);display:inline-flex;align-items:center;justify-content:center;color:#F5EFE6;font-family:'Archivo';font-weight:800;font-size:.8rem;align-self:center}
+.brand b{font-family:'Archivo';font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.brand span{color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+nav{display:flex;gap:4px;flex:1}
+nav button{border:0;background:none;font:600 .82rem 'Inter';color:var(--muted);padding:9px 13px;border-radius:8px;cursor:pointer;position:relative}
+nav button:hover{background:var(--soft);color:var(--ink)}
+nav button.on{color:var(--azul)}
+nav button.on::after{content:"";position:absolute;left:13px;right:13px;bottom:-13px;height:3px;background:var(--espresso);border-radius:2px}
+.hbtns{display:flex;gap:8px;align-items:center;position:relative}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;font:600 .78rem 'Inter';color:var(--ink);cursor:pointer}
+.ghost:hover{background:var(--soft)}
+.vmenu{position:absolute;top:110%;right:0;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(23,37,63,.14);padding:6px;display:none;min-width:210px}
+.vmenu.open{display:block}
+.vmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;font:500 .8rem 'Inter';cursor:pointer;color:var(--ink)}
+.vmenu button:hover{background:var(--soft)}
+.vmenu small{display:block;color:var(--muted);font-size:.68rem;margin-top:1px}
+
+/* ---------- Filtros ---------- */
+.fbar{background:var(--card);border-bottom:1px solid var(--line)}
+.frow{max-width:1440px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.frow label{font:600 .68rem 'Inter';color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 9px;font:500 .8rem 'Inter';color:var(--ink);cursor:pointer}
+select:focus{outline:2px solid var(--azul2);outline-offset:1px}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:4px 11px;font:600 .72rem 'Inter';display:inline-flex;gap:7px;align-items:center}
+.chip b{color:var(--azul)}
+.chip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:.85rem;line-height:1}
+.filters-note{font-size:.72rem;color:var(--muted);margin-left:auto}
+
+/* ---------- Layout ---------- */
+.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 40px;display:grid;grid-template-columns:1fr 268px;gap:16px;align-items:start}
+main{min-width:0}
+.page{display:none;animation:fade .25s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ptitle{display:flex;align-items:baseline;gap:12px;margin:2px 0 12px}
+.ptitle h1{font:800 1.25rem 'Archivo';letter-spacing:.01em}
+.ptitle p{color:var(--muted);font-size:.82rem}
+.grid{display:grid;gap:12px}
+.g6{grid-template-columns:repeat(6,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;box-shadow:0 1px 2px rgba(23,37,63,.04)}
+.card h3{font:600 .72rem 'Inter';color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.card h3 .hint{margin-left:auto;font-weight:500;text-transform:none;letter-spacing:0;font-size:.68rem;color:var(--muted)}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}.span6{grid-column:span 6}
+canvas{max-width:100%}
+
+/* KPI cards */
+.kpi .v{font:800 1.75rem/1.05 'Archivo';font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .u{font-size:.78rem;color:var(--muted);font-weight:600;margin-left:3px}
+.kpi .sub{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:.72rem;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.delta{font-weight:700}.delta.up{color:var(--ok)}.delta.dn{color:var(--bad)}.delta.fl{color:var(--muted)}
+
+/* Alert tiles */
+.alerts{display:grid;gap:8px}
+.alert{border-left:4px solid var(--bad);background:var(--badbg);border-radius:9px;padding:9px 11px;font-size:.76rem;cursor:pointer}
+.alert:hover{filter:brightness(.98)}
+.alert b{display:block;font-size:.78rem}
+.alert span{color:#7a3535}
+.alert .act{color:var(--azul);font-weight:700;margin-top:3px;display:block}
+.alert.none{border-color:var(--ok);background:var(--okbg);cursor:default}.alert.none span{color:var(--ok)}
+
+/* Rail */
+aside{position:sticky;top:118px;display:grid;gap:12px}
+.rail h3{font:600 .72rem 'Inter';color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px;display:flex;gap:7px;align-items:center}
+.ins{display:grid;gap:7px}
+.ins .i{display:flex;gap:8px;font-size:.76rem;line-height:1.4;padding:7px 8px;border-radius:8px;background:var(--paper);cursor:pointer}
+.ins .i:hover{background:var(--soft)}
+.ins .i .dot{margin-top:4px}
+.railnote{font-size:.68rem;color:var(--muted);margin-top:9px;line-height:1.4;border-top:1px dashed var(--line);padding-top:8px}
+
+/* Heatmap & matrices */
+.hm{display:grid;grid-template-columns:70px repeat(4,1fr);gap:4px;font-size:.72rem}
+.hm .lab{display:flex;align-items:center;color:var(--muted);font-weight:600}
+.hm .col{ text-align:center;color:var(--muted);font-weight:600;padding-bottom:2px}
+.hm .cell{border-radius:7px;text-align:center;padding:9px 0;font:700 .8rem 'Archivo';cursor:default}
+.mx2{display:grid;grid-template-columns:96px 1fr 1fr;gap:5px;font-size:.74rem;align-items:stretch}
+.mx2 .h{color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+.mx2 .c{border-radius:8px;padding:11px 6px;text-align:center}
+.mx2 .c b{font:800 1.05rem 'Archivo';display:block}
+.mx2 .c span{font-size:.66rem;color:var(--muted)}
+
+/* Funnel */
+.funnel{display:grid;gap:7px}
+.fstep{display:grid;grid-template-columns:150px 1fr 52px;gap:9px;align-items:center;font-size:.76rem}
+.fstep .bar{height:22px;border-radius:6px;background:var(--azul);opacity:.92}
+.fstep:nth-child(2) .bar{background:#B0413E}
+.fstep:nth-child(3) .bar{background:#C77F3B}
+.fstep:nth-child(4) .bar{background:var(--ok)}
+.fstep b{font-family:'Archivo';text-align:right}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:.76rem}
+th{font:600 .66rem 'Inter';color:var(--muted);text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--soft)}
+tr:hover td{background:var(--paper)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.pill{border-radius:99px;padding:2px 8px;font:700 .66rem 'Inter'}
+.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:#8a6207}.pill.ok{background:var(--okbg);color:var(--ok)}
+
+/* Plan page */
+.rec{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:var(--card)}
+.rec .tag{font:800 .7rem 'Archivo';color:var(--espresso);letter-spacing:.06em}
+.rec h4{font:700 .88rem 'Inter';margin:3px 0 5px}
+.rec p{font-size:.75rem;color:var(--muted);line-height:1.45}
+.rec .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:.7rem;color:var(--muted)}
+.rec .meta b{color:var(--ink)}
+.prog{height:7px;border-radius:99px;background:var(--soft);margin-top:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--azul);border-radius:99px}
+.bullet{display:grid;grid-template-columns:120px 1fr 90px;gap:9px;align-items:center;font-size:.75rem;margin-bottom:9px}
+.bullet .tr{height:14px;background:var(--soft);border-radius:7px;position:relative;overflow:visible}
+.bullet .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--bad);border-radius:7px;opacity:.85}
+.bullet .tr em{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px}
+.bullet b{font-family:'Archivo'}
+
+/* Modal ficha */
+.mask{position:fixed;inset:0;background:rgba(23,37,63,.45);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow:auto}
+.mask.open{display:flex}
+.modal{background:var(--paper);border-radius:14px;max-width:960px;width:100%;padding:18px 20px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.modal .mh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.modal .mh h2{font:800 1.15rem 'Archivo'}
+.modal .mh .sem{margin-left:2px}
+.modal .mh button{margin-left:auto}
+.mk{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:12px}
+.mk .card{padding:10px 12px}
+.mk .v{font:800 1.2rem 'Archivo'}
+.mk .cmp{font-size:.66rem;color:var(--muted);margin-top:3px}
+
+.tgl{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tgl button{border:0;background:var(--card);padding:5px 11px;font:600 .72rem 'Inter';cursor:pointer;color:var(--muted)}
+.tgl button.on{background:var(--azul);color:#fff}
+.note{font-size:.7rem;color:var(--muted);margin-top:8px;line-height:1.4}
+.obj{display:flex;align-items:center;gap:10px;font-size:.74rem;color:var(--muted)}
+.obj input[type=range]{accent-color:var(--azul);width:150px}
+.clickhint{font-size:.66rem;color:var(--azul2);font-weight:600}
+footer{max-width:1440px;margin:0 auto;padding:0 20px 26px;font-size:.68rem;color:var(--muted);line-height:1.5}
+@media (max-width:1120px){.wrap{grid-template-columns:1fr}aside{position:static;grid-template-columns:1fr 1fr}.g6{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.g6,.g4,.g3,.g2{grid-template-columns:1fr}.span2,.span3,.span4,.span6{grid-column:auto}aside{grid-template-columns:1fr}.mk{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div class="brand"><span class="cup">A</span><b>AROMA COFFEE</b><span>Dashboard Gerencial</span></div>
+    <nav id="nav">
+      <button data-p="p1" class="on">Resumen</button>
+      <button data-p="p2">Comercial</button>
+      <button data-p="p3">Experiencia</button>
+      <button data-p="p4">Plan de acción</button>
+    </nav>
+    <div class="hbtns">
+      <button class="ghost" id="btnVistas">Vistas rápidas ▾</button>
+      <div class="vmenu" id="vmenu">
+        <button data-v="directorio">Vista Directorio<small>Resumen sin filtros, foco en alertas</small></button>
+        <button data-v="comercial">Vista Comercial<small>Evolución semanal + cupones</small></button>
+        <button data-v="operativa">Vista Operativa<small>Experiencia filtrada al turno noche</small></button>
+        <button data-v="clientes">Vista Clientes<small>Clientes en riesgo</small></button>
+      </div>
+      <button class="ghost" id="btnClear">⟳ Limpiar filtros</button>
+    </div>
+  </div>
+</header>
+
+<div class="fbar"><div class="frow">
+  <label>Filtros</label>
+  <select id="fMes"><option value="">Mes: todos</option></select>
+  <select id="fCiudad"><option value="">Ciudad: todas</option></select>
+  <select id="fSucursal"><option value="">Sucursal: todas</option></select>
+  <select id="fTipo"><option value="">Tipo cliente: todos</option></select>
+  <select id="fFranja"><option value="">Franja: todas</option></select>
+  <select id="fGenero"><option value="">Género: todos</option></select>
+  <select id="fFid"><option value="">Fidelizado: todos</option></select>
+  <select id="fCupon"><option value="">Cupón: todos</option></select>
+  <select id="fPago"><option value="">Pago: todos</option></select>
+  <select id="fEmpleado"><option value="">Empleado: todos</option></select>
+  <span id="chips"></span>
+  <span class="filters-note" id="fnote"></span>
+</div></div>
+
+<div class="wrap">
+<main>
+
+  <!-- ============ P1 RESUMEN ============ -->
+  <section class="page on" id="p1">
+    <div class="ptitle"><h1>¿Cómo está el negocio?</h1><p>Estado general · semáforo contra metas del Directorio</p></div>
+    <div class="grid g6" id="kpis"></div>
+    <div class="grid" style="grid-template-columns:1.6fr 1fr;margin-top:12px">
+      <div class="card">
+        <h3>Tendencia mensual — ventas y ticket <span class="hint" id="mayflag"></span></h3>
+        <canvas id="chTrend" height="118"></canvas>
+        <div class="obj" style="margin-top:9px">
+          <span>Parámetro del Directorio — objetivo mensual de ventas:</span>
+          <input type="range" id="objRange" min="2000" max="4500" step="100" value="3200">
+          <b class="num" id="objVal" style="color:var(--ink)">Bs 3.200</b>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Salud del negocio <span class="hint">índice ponderado de metas</span></h3>
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="width:130px"><canvas id="chGauge" height="130"></canvas></div>
+          <div id="gaugeTxt" style="font-size:.74rem;line-height:1.55;color:var(--muted)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card">
+        <h3>Ranking de sucursales <span class="hint clickhint">clic = filtrar · doble clic = ficha</span></h3>
+        <canvas id="chSuc" height="128"></canvas>
+      </div>
+      <div class="card">
+        <h3>Ranking de ciudades <span class="hint clickhint">clic = filtrar</span></h3>
+        <canvas id="chCiu" height="128"></canvas>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Alertas críticas — metas incumplidas</h3>
+      <div class="alerts" id="alerts" style="grid-template-columns:repeat(3,1fr)"></div>
+    </div>
+  </section>
+
+  <!-- ============ P2 COMERCIAL ============ -->
+  <section class="page" id="p2">
+    <div class="ptitle"><h1>¿Qué genera las ventas?</h1><p>Motores comerciales y efecto real del programa de fidelización</p></div>
+    <div class="grid g3">
+      <div class="card span2">
+        <h3>Evolución de ventas
+          <span class="hint"><span class="tgl"><button id="tgM" class="on">Mensual</button><button id="tgS">Semanal</button></span></span>
+        </h3>
+        <canvas id="chEvo" height="106"></canvas>
+      </div>
+      <div class="card">
+        <h3>Método de pago <span class="hint clickhint">clic = filtrar</span></h3>
+        <canvas id="chPago" height="106"></canvas>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card">
+        <h3>Ventas: ciudad → sucursal <span class="hint clickhint" id="drillLbl">clic en ciudad = drill down</span></h3>
+        <canvas id="chDrill" height="122"></canvas>
+      </div>
+      <div class="card">
+        <h3>Ticket por tipo de cliente <span class="hint clickhint">clic = filtrar</span></h3>
+        <canvas id="chTipo" height="122"></canvas>
+      </div>
+      <div class="card">
+        <h3>Ticket por grupo de edad</h3>
+        <canvas id="chEdad" height="122"></canvas>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card">
+        <h3>Fidelización × cupón — ticket promedio</h3>
+        <div class="mx2" id="mx2"></div>
+        <p class="note">La celda verde (fidelizado + cupón) es la única mecánica con ticket superior: el cupón dirigido funciona; el masivo regala margen.</p>
+      </div>
+      <div class="card">
+        <h3>Género <span class="hint clickhint">clic = filtrar</span></h3>
+        <canvas id="chGen" height="122"></canvas>
+      </div>
+      <div class="card">
+        <h3>Adopción del programa</h3>
+        <canvas id="chFid" height="122"></canvas>
+        <p class="note" id="liftNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ P3 EXPERIENCIA ============ -->
+  <section class="page" id="p3">
+    <div class="ptitle"><h1>¿Por qué los clientes no están satisfechos?</h1><p>La evidencia: errores de proceso, no velocidad</p></div>
+    <div class="grid g4" id="expkpis"></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card">
+        <h3>Heatmap CSAT — franja horaria × sucursal</h3>
+        <div class="hm" id="hm"></div>
+        <p class="note">Rojo = experiencia crítica. El turno noche concentra las peores celdas pese a ser la franja de mayor tráfico.</p>
+      </div>
+      <div class="card">
+        <h3>Embudo de gestión de reclamos</h3>
+        <div class="funnel" id="funnel"></div>
+        <p class="note" id="funnelNote"></p>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card">
+        <h3>Reclamos por tipo <span class="hint clickhint">clic = filtrar</span></h3>
+        <canvas id="chRec" height="122"></canvas>
+      </div>
+      <div class="card">
+        <h3>Espera vs. CSAT — ¿la demora explica el malestar?</h3>
+        <canvas id="chScat" height="122"></canvas>
+        <p class="note" id="corrNote"></p>
+      </div>
+      <div class="card">
+        <h3>Resolución de reclamos por sucursal (min)</h3>
+        <canvas id="chRes" height="122"></canvas>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Clientes en riesgo de abandono <span class="hint" id="riskSum"></span></h3>
+      <div style="max-height:230px;overflow:auto"><table id="riskTbl"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ P4 PLAN ============ -->
+  <section class="page" id="p4">
+    <div class="ptitle"><h1>¿Qué debe hacer el Directorio?</h1><p>Del diagnóstico al contrato de resultados a 90 días</p></div>
+    <div class="grid" style="grid-template-columns:1.15fr 1fr">
+      <div class="card">
+        <h3>Matriz de priorización — impacto × urgencia <span class="hint">tamaño = factibilidad</span></h3>
+        <canvas id="chMx" height="150"></canvas>
+      </div>
+      <div class="card">
+        <h3>KPI objetivo vs. hoy — contrato a 90 días</h3>
+        <div id="bullets"></div>
+        <p class="note">La barra muestra el valor actual; la marca negra, la meta que el Directorio aprueba en esta sesión.</p>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:12px" id="recs"></div>
+    <div class="card" style="margin-top:12px">
+      <h3>Plan de mejora — seguimiento <span class="hint">estado simulado para el mock</span></h3>
+      <table id="planTbl"></table>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ RAIL ============ -->
+<aside>
+  <div class="card rail">
+    <h3><span class="cup" style="width:16px;height:16px;border-radius:50%;background:var(--espresso);color:#F5EFE6;display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800">IA</span> Insights del contexto filtrado</h3>
+    <div class="ins" id="insights"></div>
+    <p class="railnote">Se recalculan con cada filtro o selección. Clic en un insight navega a su evidencia.</p>
+  </div>
+  <div class="card rail">
+    <h3>Estado vs. metas</h3>
+    <div id="miniMetas" style="display:grid;gap:6px;font-size:.73rem"></div>
+  </div>
+</aside>
+</div>
+
+<footer>
+Fuente única: base transaccional Aroma Coffee — 100 transacciones, 100 clientes, 01-feb a 11-may-2026. Mayo incompleto (11 días): el tablero lo señala y excluye ese mes de las variaciones. «VisitasMes» es autodeclarado; la base no incluye detalle de producto por ticket, por lo que no existe ranking de productos. Los porcentajes de avance del plan son simulados para el mock de presentación. Pruebas de referencia del informe: t de Student y correlación de Pearson (α=0,05).
+</footer>
+
+<!-- ============ MODAL FICHA ============ -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="mh"><h2 id="mTitle">Ficha</h2><span class="dot sem" id="mSem"></span><button class="ghost" id="mClose">← Volver al tablero</button></div>
+    <div class="mk" id="mKpis"></div>
+    <div class="grid g2">
+      <div class="card"><h3>Tendencia mensual de la sucursal</h3><canvas id="mTrend" height="110"></canvas></div>
+      <div class="card"><h3>Reclamos por tipo</h3><canvas id="mRec" height="110"></canvas></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><h3>Equipo de la sucursal</h3><table id="mEmp"></table></div>
+      <div class="card"><h3>Clientes en riesgo locales</h3><div style="max-height:180px;overflow:auto"><table id="mRisk"></table></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA=[{"Fecha":"2026-02-01","Sucursal":"Centro","Ciudad":"Sucre","ClienteID":"C1000","TipoCliente":"VIP","Edad":23,"Genero":"M","Hora":"9:45","TiempoEspera":16,"TiempoAtencion":9,"MontoCompra":39.26,"Productos":1,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"Sí","Puntos":14,"VisitasMes":14,"CSAT":4,"NPS":8,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":37,"Empleado":"Elena"},{"Fecha":"2026-02-02","Sucursal":"Centro","Ciudad":"Cochabamba","ClienteID":"C1001","TipoCliente":"VIP","Edad":45,"Genero":"M","Hora":"20:45","TiempoEspera":6,"TiempoAtencion":9,"MontoCompra":148.27,"Productos":1,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":374,"VisitasMes":7,"CSAT":4,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":52,"Empleado":"María"},{"Fecha":"2026-02-03","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1002","TipoCliente":"Frecuente","Edad":34,"Genero":"M","Hora":"15:15","TiempoEspera":2,"TiempoAtencion":7,"MontoCompra":171.71,"Productos":6,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":392,"VisitasMes":14,"CSAT":4,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":43,"Empleado":"Luis"},{"Fecha":"2026-02-04","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1003","TipoCliente":"Nuevo","Edad":20,"Genero":"M","Hora":"13:00","TiempoEspera":6,"TiempoAtencion":7,"MontoCompra":86.82,"Productos":4,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":386,"VisitasMes":3,"CSAT":2,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Ana"},{"Fecha":"2026-02-05","Sucursal":"Sur","Ciudad":"Sucre","ClienteID":"C1004","TipoCliente":"Nuevo","Edad":59,"Genero":"M","Hora":"14:15","TiempoEspera":7,"TiempoAtencion":11,"MontoCompra":92.3,"Productos":5,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":1076,"VisitasMes":9,"CSAT":3,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Demora","TiempoResolucion":3,"Empleado":"José"},{"Fecha":"2026-02-06","Sucursal":"Mall","Ciudad":"Sucre","ClienteID":"C1005","TipoCliente":"VIP","Edad":59,"Genero":"M","Hora":"17:45","TiempoEspera":2,"TiempoAtencion":8,"MontoCompra":45.18,"Productos":4,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"No","Puntos":923,"VisitasMes":10,"CSAT":3,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":11,"Empleado":"Elena"},{"Fecha":"2026-02-07","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1006","TipoCliente":"Frecuente","Edad":20,"Genero":"F","Hora":"16:45","TiempoEspera":5,"TiempoAtencion":4,"MontoCompra":73.44,"Productos":5,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":941,"VisitasMes":10,"CSAT":2,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-02-08","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1007","TipoCliente":"Frecuente","Edad":35,"Genero":"M","Hora":"11:15","TiempoEspera":6,"TiempoAtencion":8,"MontoCompra":121.34,"Productos":4,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":164,"VisitasMes":15,"CSAT":2,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-02-09","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1008","TipoCliente":"VIP","Edad":36,"Genero":"M","Hora":"19:15","TiempoEspera":2,"TiempoAtencion":6,"MontoCompra":118.01,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":54,"VisitasMes":6,"CSAT":2,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-02-10","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1009","TipoCliente":"Nuevo","Edad":34,"Genero":"M","Hora":"14:15","TiempoEspera":2,"TiempoAtencion":9,"MontoCompra":68.76,"Productos":6,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":907,"VisitasMes":3,"CSAT":5,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-02-11","Sucursal":"Norte","Ciudad":"Sucre","ClienteID":"C1010","TipoCliente":"VIP","Edad":60,"Genero":"F","Hora":"9:00","TiempoEspera":9,"TiempoAtencion":12,"MontoCompra":172.07,"Productos":1,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":843,"VisitasMes":7,"CSAT":2,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":20,"Empleado":"Carlos"},{"Fecha":"2026-02-12","Sucursal":"Norte","Ciudad":"Sucre","ClienteID":"C1011","TipoCliente":"VIP","Edad":60,"Genero":"F","Hora":"12:15","TiempoEspera":6,"TiempoAtencion":12,"MontoCompra":165.79,"Productos":6,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":678,"VisitasMes":10,"CSAT":5,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-02-13","Sucursal":"Norte","Ciudad":"La Paz","ClienteID":"C1012","TipoCliente":"VIP","Edad":46,"Genero":"F","Hora":"9:45","TiempoEspera":5,"TiempoAtencion":3,"MontoCompra":142.9,"Productos":1,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":904,"VisitasMes":1,"CSAT":5,"NPS":6,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-02-14","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1013","TipoCliente":"Frecuente","Edad":44,"Genero":"F","Hora":"7:45","TiempoEspera":16,"TiempoAtencion":8,"MontoCompra":157.94,"Productos":2,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"No","Puntos":193,"VisitasMes":14,"CSAT":3,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":58,"Empleado":"María"},{"Fecha":"2026-02-15","Sucursal":"Norte","Ciudad":"Santa Cruz","ClienteID":"C1014","TipoCliente":"Frecuente","Edad":45,"Genero":"F","Hora":"8:00","TiempoEspera":5,"TiempoAtencion":12,"MontoCompra":152.65,"Productos":1,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"No","Puntos":945,"VisitasMes":11,"CSAT":2,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":47,"Empleado":"María"},{"Fecha":"2026-02-16","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1015","TipoCliente":"VIP","Edad":42,"Genero":"F","Hora":"13:45","TiempoEspera":10,"TiempoAtencion":12,"MontoCompra":124.86,"Productos":3,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":974,"VisitasMes":13,"CSAT":2,"NPS":7,"Reclamo":"Sí","TipoReclamo":"Demora","TiempoResolucion":14,"Empleado":"María"},{"Fecha":"2026-02-17","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1016","TipoCliente":"Nuevo","Edad":31,"Genero":"F","Hora":"10:15","TiempoEspera":5,"TiempoAtencion":10,"MontoCompra":50.98,"Productos":3,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"No","Puntos":429,"VisitasMes":4,"CSAT":4,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-02-18","Sucursal":"Sur","Ciudad":"Cochabamba","ClienteID":"C1017","TipoCliente":"VIP","Edad":55,"Genero":"M","Hora":"14:45","TiempoEspera":18,"TiempoAtencion":5,"MontoCompra":118.19,"Productos":5,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"No","Puntos":843,"VisitasMes":3,"CSAT":2,"NPS":7,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":12,"Empleado":"Luis"},{"Fecha":"2026-02-19","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1018","TipoCliente":"Frecuente","Edad":54,"Genero":"M","Hora":"19:45","TiempoEspera":2,"TiempoAtencion":8,"MontoCompra":127.45,"Productos":4,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":23,"VisitasMes":5,"CSAT":4,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-02-20","Sucursal":"Mall","Ciudad":"Sucre","ClienteID":"C1019","TipoCliente":"Nuevo","Edad":21,"Genero":"F","Hora":"9:00","TiempoEspera":15,"TiempoAtencion":13,"MontoCompra":28.58,"Productos":1,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":1084,"VisitasMes":11,"CSAT":4,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-02-21","Sucursal":"Centro","Ciudad":"Cochabamba","ClienteID":"C1020","TipoCliente":"Frecuente","Edad":52,"Genero":"M","Hora":"12:15","TiempoEspera":9,"TiempoAtencion":10,"MontoCompra":81.47,"Productos":2,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":460,"VisitasMes":2,"CSAT":3,"NPS":7,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":46,"Empleado":"Ana"},{"Fecha":"2026-02-22","Sucursal":"Norte","Ciudad":"Santa Cruz","ClienteID":"C1021","TipoCliente":"Nuevo","Edad":29,"Genero":"M","Hora":"9:30","TiempoEspera":5,"TiempoAtencion":9,"MontoCompra":175.4,"Productos":2,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":803,"VisitasMes":8,"CSAT":3,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":11,"Empleado":"María"},{"Fecha":"2026-02-23","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1022","TipoCliente":"VIP","Edad":21,"Genero":"M","Hora":"14:00","TiempoEspera":6,"TiempoAtencion":5,"MontoCompra":99.62,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":655,"VisitasMes":11,"CSAT":3,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":42,"Empleado":"Elena"},{"Fecha":"2026-02-24","Sucursal":"Norte","Ciudad":"Sucre","ClienteID":"C1023","TipoCliente":"Nuevo","Edad":50,"Genero":"F","Hora":"18:00","TiempoEspera":13,"TiempoAtencion":12,"MontoCompra":178.86,"Productos":5,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"No","Puntos":527,"VisitasMes":2,"CSAT":4,"NPS":6,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-02-25","Sucursal":"Mall","Ciudad":"La Paz","ClienteID":"C1024","TipoCliente":"Frecuente","Edad":57,"Genero":"F","Hora":"18:15","TiempoEspera":6,"TiempoAtencion":10,"MontoCompra":53.01,"Productos":1,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"Sí","Puntos":902,"VisitasMes":12,"CSAT":3,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":31,"Empleado":"Luis"},{"Fecha":"2026-02-26","Sucursal":"Norte","Ciudad":"Sucre","ClienteID":"C1025","TipoCliente":"Frecuente","Edad":65,"Genero":"F","Hora":"9:30","TiempoEspera":2,"TiempoAtencion":13,"MontoCompra":149.25,"Productos":4,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"No","Puntos":161,"VisitasMes":3,"CSAT":4,"NPS":10,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-02-27","Sucursal":"Norte","Ciudad":"La Paz","ClienteID":"C1026","TipoCliente":"VIP","Edad":62,"Genero":"F","Hora":"13:30","TiempoEspera":17,"TiempoAtencion":4,"MontoCompra":75.93,"Productos":2,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":990,"VisitasMes":13,"CSAT":4,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Ana"},{"Fecha":"2026-02-28","Sucursal":"Mall","Ciudad":"La Paz","ClienteID":"C1027","TipoCliente":"VIP","Edad":20,"Genero":"M","Hora":"18:00","TiempoEspera":9,"TiempoAtencion":15,"MontoCompra":72.8,"Productos":1,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":309,"VisitasMes":12,"CSAT":4,"NPS":7,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-03-01","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1028","TipoCliente":"VIP","Edad":63,"Genero":"F","Hora":"17:45","TiempoEspera":12,"TiempoAtencion":3,"MontoCompra":119.51,"Productos":2,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"No","Puntos":640,"VisitasMes":13,"CSAT":5,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":68,"Empleado":"Carlos"},{"Fecha":"2026-03-02","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1029","TipoCliente":"VIP","Edad":49,"Genero":"M","Hora":"13:00","TiempoEspera":12,"TiempoAtencion":10,"MontoCompra":89.87,"Productos":5,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"Sí","Puntos":1048,"VisitasMes":1,"CSAT":4,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-03-03","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1030","TipoCliente":"VIP","Edad":22,"Genero":"M","Hora":"7:00","TiempoEspera":15,"TiempoAtencion":8,"MontoCompra":34.44,"Productos":4,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"Sí","Puntos":862,"VisitasMes":3,"CSAT":3,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-03-04","Sucursal":"Mall","Ciudad":"Santa Cruz","ClienteID":"C1031","TipoCliente":"Frecuente","Edad":44,"Genero":"F","Hora":"14:00","TiempoEspera":13,"TiempoAtencion":9,"MontoCompra":34.97,"Productos":3,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":1118,"VisitasMes":2,"CSAT":5,"NPS":10,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-03-05","Sucursal":"Mall","Ciudad":"Santa Cruz","ClienteID":"C1032","TipoCliente":"Frecuente","Edad":64,"Genero":"F","Hora":"13:45","TiempoEspera":15,"TiempoAtencion":13,"MontoCompra":95.59,"Productos":3,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":1034,"VisitasMes":10,"CSAT":2,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Ana"},{"Fecha":"2026-03-06","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1033","TipoCliente":"Nuevo","Edad":38,"Genero":"F","Hora":"12:15","TiempoEspera":9,"TiempoAtencion":9,"MontoCompra":167.14,"Productos":3,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":57,"VisitasMes":6,"CSAT":5,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-03-07","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1034","TipoCliente":"Nuevo","Edad":52,"Genero":"M","Hora":"11:30","TiempoEspera":11,"TiempoAtencion":14,"MontoCompra":52.75,"Productos":1,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":459,"VisitasMes":4,"CSAT":4,"NPS":8,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":72,"Empleado":"Luis"},{"Fecha":"2026-03-08","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1035","TipoCliente":"Frecuente","Edad":53,"Genero":"F","Hora":"20:45","TiempoEspera":2,"TiempoAtencion":14,"MontoCompra":66.84,"Productos":1,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":568,"VisitasMes":9,"CSAT":2,"NPS":7,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-03-09","Sucursal":"Mall","Ciudad":"La Paz","ClienteID":"C1036","TipoCliente":"VIP","Edad":29,"Genero":"M","Hora":"7:00","TiempoEspera":16,"TiempoAtencion":6,"MontoCompra":19.4,"Productos":4,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"Sí","Puntos":74,"VisitasMes":14,"CSAT":3,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":16,"Empleado":"José"},{"Fecha":"2026-03-10","Sucursal":"Mall","Ciudad":"Santa Cruz","ClienteID":"C1037","TipoCliente":"Frecuente","Edad":49,"Genero":"F","Hora":"11:00","TiempoEspera":16,"TiempoAtencion":12,"MontoCompra":173.88,"Productos":4,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"Sí","Puntos":1194,"VisitasMes":4,"CSAT":5,"NPS":4,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":55,"Empleado":"Carlos"},{"Fecha":"2026-03-11","Sucursal":"Mall","Ciudad":"Santa Cruz","ClienteID":"C1038","TipoCliente":"Frecuente","Edad":56,"Genero":"F","Hora":"18:30","TiempoEspera":3,"TiempoAtencion":12,"MontoCompra":146.87,"Productos":4,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":752,"VisitasMes":4,"CSAT":3,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":5,"Empleado":"Ana"},{"Fecha":"2026-03-12","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1039","TipoCliente":"VIP","Edad":53,"Genero":"F","Hora":"13:30","TiempoEspera":9,"TiempoAtencion":13,"MontoCompra":164.92,"Productos":4,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":50,"VisitasMes":14,"CSAT":5,"NPS":9,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-03-13","Sucursal":"Sur","Ciudad":"Cochabamba","ClienteID":"C1040","TipoCliente":"Nuevo","Edad":55,"Genero":"M","Hora":"19:00","TiempoEspera":15,"TiempoAtencion":11,"MontoCompra":134.05,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":170,"VisitasMes":12,"CSAT":2,"NPS":8,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":43,"Empleado":"María"},{"Fecha":"2026-03-14","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1041","TipoCliente":"Frecuente","Edad":23,"Genero":"F","Hora":"8:45","TiempoEspera":15,"TiempoAtencion":10,"MontoCompra":112.6,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":410,"VisitasMes":4,"CSAT":4,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":13,"Empleado":"Elena"},{"Fecha":"2026-03-15","Sucursal":"Centro","Ciudad":"Cochabamba","ClienteID":"C1042","TipoCliente":"Nuevo","Edad":24,"Genero":"F","Hora":"15:30","TiempoEspera":5,"TiempoAtencion":9,"MontoCompra":91.19,"Productos":2,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":197,"VisitasMes":13,"CSAT":5,"NPS":4,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":46,"Empleado":"Ana"},{"Fecha":"2026-03-16","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1043","TipoCliente":"Frecuente","Edad":33,"Genero":"M","Hora":"17:45","TiempoEspera":17,"TiempoAtencion":12,"MontoCompra":27.95,"Productos":5,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":370,"VisitasMes":14,"CSAT":3,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Ana"},{"Fecha":"2026-03-17","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1044","TipoCliente":"Frecuente","Edad":48,"Genero":"F","Hora":"16:15","TiempoEspera":13,"TiempoAtencion":9,"MontoCompra":93.33,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":858,"VisitasMes":11,"CSAT":3,"NPS":9,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-03-18","Sucursal":"Norte","Ciudad":"La Paz","ClienteID":"C1045","TipoCliente":"VIP","Edad":35,"Genero":"M","Hora":"10:45","TiempoEspera":18,"TiempoAtencion":3,"MontoCompra":174.08,"Productos":3,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":795,"VisitasMes":9,"CSAT":3,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":50,"Empleado":"Elena"},{"Fecha":"2026-03-19","Sucursal":"Norte","Ciudad":"Santa Cruz","ClienteID":"C1046","TipoCliente":"Nuevo","Edad":46,"Genero":"F","Hora":"13:45","TiempoEspera":4,"TiempoAtencion":10,"MontoCompra":173.18,"Productos":3,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":594,"VisitasMes":1,"CSAT":2,"NPS":7,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-03-20","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1047","TipoCliente":"VIP","Edad":47,"Genero":"F","Hora":"10:30","TiempoEspera":15,"TiempoAtencion":5,"MontoCompra":66.01,"Productos":3,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":1146,"VisitasMes":5,"CSAT":3,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":38,"Empleado":"Carlos"},{"Fecha":"2026-03-21","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1048","TipoCliente":"Frecuente","Edad":43,"Genero":"F","Hora":"8:15","TiempoEspera":9,"TiempoAtencion":3,"MontoCompra":39.1,"Productos":3,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":1100,"VisitasMes":4,"CSAT":4,"NPS":6,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-03-22","Sucursal":"Sur","Ciudad":"Cochabamba","ClienteID":"C1049","TipoCliente":"VIP","Edad":43,"Genero":"M","Hora":"8:45","TiempoEspera":10,"TiempoAtencion":3,"MontoCompra":41.27,"Productos":1,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":485,"VisitasMes":14,"CSAT":5,"NPS":9,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-03-23","Sucursal":"Centro","Ciudad":"Santa Cruz","ClienteID":"C1050","TipoCliente":"Frecuente","Edad":45,"Genero":"F","Hora":"15:15","TiempoEspera":3,"TiempoAtencion":13,"MontoCompra":118.59,"Productos":1,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"Sí","Puntos":907,"VisitasMes":6,"CSAT":4,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-03-24","Sucursal":"Norte","Ciudad":"Sucre","ClienteID":"C1051","TipoCliente":"Frecuente","Edad":44,"Genero":"M","Hora":"7:45","TiempoEspera":13,"TiempoAtencion":3,"MontoCompra":97.99,"Productos":3,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"No","Puntos":45,"VisitasMes":13,"CSAT":3,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":35,"Empleado":"José"},{"Fecha":"2026-03-25","Sucursal":"Centro","Ciudad":"Cochabamba","ClienteID":"C1052","TipoCliente":"Frecuente","Edad":53,"Genero":"M","Hora":"18:45","TiempoEspera":8,"TiempoAtencion":12,"MontoCompra":28.96,"Productos":2,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"Sí","Puntos":487,"VisitasMes":13,"CSAT":5,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Ana"},{"Fecha":"2026-03-26","Sucursal":"Centro","Ciudad":"Santa Cruz","ClienteID":"C1053","TipoCliente":"Nuevo","Edad":24,"Genero":"F","Hora":"10:45","TiempoEspera":11,"TiempoAtencion":5,"MontoCompra":66.53,"Productos":2,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":632,"VisitasMes":15,"CSAT":5,"NPS":7,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":70,"Empleado":"Elena"},{"Fecha":"2026-03-27","Sucursal":"Mall","Ciudad":"Santa Cruz","ClienteID":"C1054","TipoCliente":"Frecuente","Edad":26,"Genero":"M","Hora":"18:15","TiempoEspera":15,"TiempoAtencion":14,"MontoCompra":129.2,"Productos":2,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":149,"VisitasMes":2,"CSAT":3,"NPS":9,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-03-28","Sucursal":"Norte","Ciudad":"Sucre","ClienteID":"C1055","TipoCliente":"Frecuente","Edad":31,"Genero":"M","Hora":"19:15","TiempoEspera":6,"TiempoAtencion":7,"MontoCompra":54.08,"Productos":2,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"No","Puntos":511,"VisitasMes":6,"CSAT":4,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Demora","TiempoResolucion":22,"Empleado":"Elena"},{"Fecha":"2026-03-29","Sucursal":"Mall","Ciudad":"Santa Cruz","ClienteID":"C1056","TipoCliente":"Frecuente","Edad":38,"Genero":"F","Hora":"8:45","TiempoEspera":13,"TiempoAtencion":3,"MontoCompra":128.48,"Productos":3,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":870,"VisitasMes":5,"CSAT":3,"NPS":4,"Reclamo":"Sí","TipoReclamo":"Demora","TiempoResolucion":45,"Empleado":"María"},{"Fecha":"2026-03-30","Sucursal":"Centro","Ciudad":"Cochabamba","ClienteID":"C1057","TipoCliente":"Nuevo","Edad":61,"Genero":"F","Hora":"20:30","TiempoEspera":3,"TiempoAtencion":8,"MontoCompra":20.5,"Productos":5,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"No","Puntos":1103,"VisitasMes":1,"CSAT":3,"NPS":5,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":10,"Empleado":"José"},{"Fecha":"2026-03-31","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1058","TipoCliente":"Nuevo","Edad":55,"Genero":"M","Hora":"19:30","TiempoEspera":3,"TiempoAtencion":11,"MontoCompra":158.85,"Productos":3,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":304,"VisitasMes":14,"CSAT":4,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-04-01","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1059","TipoCliente":"Frecuente","Edad":40,"Genero":"F","Hora":"8:45","TiempoEspera":16,"TiempoAtencion":12,"MontoCompra":154.14,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":584,"VisitasMes":9,"CSAT":4,"NPS":7,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-04-02","Sucursal":"Norte","Ciudad":"Cochabamba","ClienteID":"C1060","TipoCliente":"VIP","Edad":24,"Genero":"M","Hora":"11:45","TiempoEspera":3,"TiempoAtencion":11,"MontoCompra":94.25,"Productos":1,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"No","Puntos":1139,"VisitasMes":15,"CSAT":3,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Demora","TiempoResolucion":71,"Empleado":"María"},{"Fecha":"2026-04-03","Sucursal":"Mall","Ciudad":"Santa Cruz","ClienteID":"C1061","TipoCliente":"Nuevo","Edad":22,"Genero":"F","Hora":"19:00","TiempoEspera":18,"TiempoAtencion":10,"MontoCompra":146.21,"Productos":2,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"No","Puntos":811,"VisitasMes":8,"CSAT":3,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-04-04","Sucursal":"Mall","Ciudad":"Sucre","ClienteID":"C1062","TipoCliente":"Nuevo","Edad":46,"Genero":"F","Hora":"20:45","TiempoEspera":17,"TiempoAtencion":9,"MontoCompra":79.07,"Productos":4,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"No","Puntos":156,"VisitasMes":13,"CSAT":3,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":44,"Empleado":"Ana"},{"Fecha":"2026-04-05","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1063","TipoCliente":"VIP","Edad":38,"Genero":"F","Hora":"16:45","TiempoEspera":9,"TiempoAtencion":9,"MontoCompra":78.35,"Productos":4,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"Sí","Puntos":600,"VisitasMes":15,"CSAT":5,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-04-06","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1064","TipoCliente":"VIP","Edad":20,"Genero":"F","Hora":"19:45","TiempoEspera":18,"TiempoAtencion":3,"MontoCompra":32.87,"Productos":4,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"No","Puntos":577,"VisitasMes":12,"CSAT":4,"NPS":7,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-04-07","Sucursal":"Norte","Ciudad":"Santa Cruz","ClienteID":"C1065","TipoCliente":"VIP","Edad":58,"Genero":"M","Hora":"20:15","TiempoEspera":17,"TiempoAtencion":13,"MontoCompra":66.85,"Productos":1,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":667,"VisitasMes":13,"CSAT":5,"NPS":5,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":2,"Empleado":"Ana"},{"Fecha":"2026-04-08","Sucursal":"Mall","Ciudad":"Sucre","ClienteID":"C1066","TipoCliente":"Frecuente","Edad":50,"Genero":"F","Hora":"11:15","TiempoEspera":7,"TiempoAtencion":11,"MontoCompra":101.47,"Productos":2,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"No","Puntos":1069,"VisitasMes":7,"CSAT":2,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-04-09","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1067","TipoCliente":"VIP","Edad":63,"Genero":"F","Hora":"11:15","TiempoEspera":17,"TiempoAtencion":15,"MontoCompra":83.47,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"No","Puntos":322,"VisitasMes":5,"CSAT":5,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-04-10","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1068","TipoCliente":"VIP","Edad":37,"Genero":"M","Hora":"7:30","TiempoEspera":13,"TiempoAtencion":6,"MontoCompra":22.27,"Productos":1,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":540,"VisitasMes":6,"CSAT":3,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-04-11","Sucursal":"Centro","Ciudad":"Sucre","ClienteID":"C1069","TipoCliente":"Nuevo","Edad":39,"Genero":"M","Hora":"20:15","TiempoEspera":10,"TiempoAtencion":13,"MontoCompra":88.16,"Productos":1,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":1006,"VisitasMes":8,"CSAT":2,"NPS":4,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":70,"Empleado":"Elena"},{"Fecha":"2026-04-12","Sucursal":"Centro","Ciudad":"Santa Cruz","ClienteID":"C1070","TipoCliente":"Frecuente","Edad":36,"Genero":"M","Hora":"16:30","TiempoEspera":8,"TiempoAtencion":11,"MontoCompra":169.28,"Productos":4,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"Sí","Puntos":620,"VisitasMes":15,"CSAT":5,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-04-13","Sucursal":"Norte","Ciudad":"La Paz","ClienteID":"C1071","TipoCliente":"Nuevo","Edad":26,"Genero":"F","Hora":"13:30","TiempoEspera":5,"TiempoAtencion":8,"MontoCompra":121.24,"Productos":4,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"No","Puntos":855,"VisitasMes":15,"CSAT":2,"NPS":10,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"José"},{"Fecha":"2026-04-14","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1072","TipoCliente":"Nuevo","Edad":26,"Genero":"F","Hora":"9:15","TiempoEspera":12,"TiempoAtencion":4,"MontoCompra":63.15,"Productos":1,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"No","Puntos":1199,"VisitasMes":14,"CSAT":2,"NPS":9,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Ana"},{"Fecha":"2026-04-15","Sucursal":"Mall","Ciudad":"La Paz","ClienteID":"C1073","TipoCliente":"VIP","Edad":55,"Genero":"M","Hora":"14:15","TiempoEspera":6,"TiempoAtencion":6,"MontoCompra":103.19,"Productos":1,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"Sí","Puntos":115,"VisitasMes":3,"CSAT":5,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"María"},{"Fecha":"2026-04-16","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1074","TipoCliente":"VIP","Edad":31,"Genero":"M","Hora":"13:15","TiempoEspera":3,"TiempoAtencion":3,"MontoCompra":48.92,"Productos":3,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"No","Puntos":374,"VisitasMes":2,"CSAT":5,"NPS":4,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":19,"Empleado":"Luis"},{"Fecha":"2026-04-17","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1075","TipoCliente":"Nuevo","Edad":43,"Genero":"M","Hora":"15:15","TiempoEspera":13,"TiempoAtencion":6,"MontoCompra":135.28,"Productos":2,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"Sí","Puntos":335,"VisitasMes":13,"CSAT":4,"NPS":6,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-04-18","Sucursal":"Centro","Ciudad":"Cochabamba","ClienteID":"C1076","TipoCliente":"VIP","Edad":53,"Genero":"F","Hora":"13:15","TiempoEspera":4,"TiempoAtencion":4,"MontoCompra":22.61,"Productos":4,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"No","Puntos":538,"VisitasMes":8,"CSAT":4,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":71,"Empleado":"José"},{"Fecha":"2026-04-19","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1077","TipoCliente":"VIP","Edad":37,"Genero":"M","Hora":"19:45","TiempoEspera":10,"TiempoAtencion":8,"MontoCompra":92.86,"Productos":4,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":762,"VisitasMes":6,"CSAT":3,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":63,"Empleado":"María"},{"Fecha":"2026-04-20","Sucursal":"Sur","Ciudad":"Sucre","ClienteID":"C1078","TipoCliente":"Frecuente","Edad":47,"Genero":"M","Hora":"13:45","TiempoEspera":16,"TiempoAtencion":11,"MontoCompra":158.22,"Productos":2,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":684,"VisitasMes":13,"CSAT":5,"NPS":7,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-04-21","Sucursal":"Centro","Ciudad":"La Paz","ClienteID":"C1079","TipoCliente":"Nuevo","Edad":53,"Genero":"F","Hora":"14:15","TiempoEspera":3,"TiempoAtencion":7,"MontoCompra":45.96,"Productos":1,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"No","Puntos":1162,"VisitasMes":3,"CSAT":4,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Pedido","TiempoResolucion":48,"Empleado":"María"},{"Fecha":"2026-04-22","Sucursal":"Sur","Ciudad":"Sucre","ClienteID":"C1080","TipoCliente":"Frecuente","Edad":37,"Genero":"M","Hora":"9:30","TiempoEspera":11,"TiempoAtencion":6,"MontoCompra":147.16,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":521,"VisitasMes":9,"CSAT":5,"NPS":8,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":53,"Empleado":"Ana"},{"Fecha":"2026-04-23","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1081","TipoCliente":"Frecuente","Edad":51,"Genero":"M","Hora":"18:30","TiempoEspera":14,"TiempoAtencion":11,"MontoCompra":73.91,"Productos":6,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"No","Puntos":286,"VisitasMes":11,"CSAT":2,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-04-24","Sucursal":"Sur","Ciudad":"Cochabamba","ClienteID":"C1082","TipoCliente":"Frecuente","Edad":19,"Genero":"M","Hora":"13:30","TiempoEspera":10,"TiempoAtencion":8,"MontoCompra":172.78,"Productos":3,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"Sí","Puntos":709,"VisitasMes":15,"CSAT":5,"NPS":7,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-04-25","Sucursal":"Sur","Ciudad":"Cochabamba","ClienteID":"C1083","TipoCliente":"VIP","Edad":41,"Genero":"M","Hora":"19:30","TiempoEspera":9,"TiempoAtencion":14,"MontoCompra":118.54,"Productos":6,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"No","Puntos":1013,"VisitasMes":6,"CSAT":5,"NPS":9,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-04-26","Sucursal":"Sur","Ciudad":"Cochabamba","ClienteID":"C1084","TipoCliente":"Frecuente","Edad":57,"Genero":"F","Hora":"20:00","TiempoEspera":4,"TiempoAtencion":9,"MontoCompra":68.87,"Productos":1,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"No","Puntos":564,"VisitasMes":2,"CSAT":2,"NPS":4,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Carlos"},{"Fecha":"2026-04-27","Sucursal":"Sur","Ciudad":"Sucre","ClienteID":"C1085","TipoCliente":"Nuevo","Edad":39,"Genero":"M","Hora":"10:45","TiempoEspera":7,"TiempoAtencion":3,"MontoCompra":162.98,"Productos":5,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":372,"VisitasMes":5,"CSAT":2,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-04-28","Sucursal":"Norte","Ciudad":"Santa Cruz","ClienteID":"C1086","TipoCliente":"VIP","Edad":24,"Genero":"F","Hora":"20:30","TiempoEspera":12,"TiempoAtencion":15,"MontoCompra":49.16,"Productos":6,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":997,"VisitasMes":4,"CSAT":5,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-04-29","Sucursal":"Norte","Ciudad":"Cochabamba","ClienteID":"C1087","TipoCliente":"Nuevo","Edad":24,"Genero":"M","Hora":"20:30","TiempoEspera":18,"TiempoAtencion":10,"MontoCompra":138.98,"Productos":1,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":489,"VisitasMes":9,"CSAT":2,"NPS":4,"Reclamo":"Sí","TipoReclamo":"Demora","TiempoResolucion":72,"Empleado":"Luis"},{"Fecha":"2026-04-30","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1088","TipoCliente":"Nuevo","Edad":51,"Genero":"M","Hora":"13:30","TiempoEspera":12,"TiempoAtencion":5,"MontoCompra":104.53,"Productos":2,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"No","Puntos":673,"VisitasMes":7,"CSAT":4,"NPS":7,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Ana"},{"Fecha":"2026-05-01","Sucursal":"Sur","Ciudad":"Sucre","ClienteID":"C1089","TipoCliente":"VIP","Edad":26,"Genero":"M","Hora":"20:45","TiempoEspera":2,"TiempoAtencion":10,"MontoCompra":101.31,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":783,"VisitasMes":4,"CSAT":5,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Demora","TiempoResolucion":56,"Empleado":"Ana"},{"Fecha":"2026-05-02","Sucursal":"Mall","Ciudad":"Santa Cruz","ClienteID":"C1090","TipoCliente":"Nuevo","Edad":43,"Genero":"M","Hora":"8:00","TiempoEspera":5,"TiempoAtencion":14,"MontoCompra":77.42,"Productos":1,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"Sí","Puntos":867,"VisitasMes":15,"CSAT":4,"NPS":8,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-05-03","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1091","TipoCliente":"VIP","Edad":18,"Genero":"F","Hora":"13:15","TiempoEspera":13,"TiempoAtencion":6,"MontoCompra":123.42,"Productos":1,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":611,"VisitasMes":14,"CSAT":5,"NPS":10,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-05-04","Sucursal":"Mall","Ciudad":"Cochabamba","ClienteID":"C1092","TipoCliente":"Nuevo","Edad":39,"Genero":"M","Hora":"18:30","TiempoEspera":13,"TiempoAtencion":10,"MontoCompra":173.23,"Productos":5,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":1167,"VisitasMes":3,"CSAT":2,"NPS":7,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":52,"Empleado":"José"},{"Fecha":"2026-05-05","Sucursal":"Mall","Ciudad":"La Paz","ClienteID":"C1093","TipoCliente":"VIP","Edad":38,"Genero":"M","Hora":"19:00","TiempoEspera":17,"TiempoAtencion":9,"MontoCompra":163.75,"Productos":4,"MetodoPago":"Tarjeta","UsoCupon":"Sí","Fidelizacion":"No","Puntos":123,"VisitasMes":8,"CSAT":2,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Demora","TiempoResolucion":49,"Empleado":"María"},{"Fecha":"2026-05-06","Sucursal":"Norte","Ciudad":"La Paz","ClienteID":"C1094","TipoCliente":"Frecuente","Edad":49,"Genero":"M","Hora":"17:45","TiempoEspera":3,"TiempoAtencion":9,"MontoCompra":132.98,"Productos":3,"MetodoPago":"Efectivo","UsoCupon":"Sí","Fidelizacion":"No","Puntos":290,"VisitasMes":1,"CSAT":3,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":56,"Empleado":"Carlos"},{"Fecha":"2026-05-07","Sucursal":"Sur","Ciudad":"Santa Cruz","ClienteID":"C1095","TipoCliente":"Nuevo","Edad":34,"Genero":"M","Hora":"15:15","TiempoEspera":18,"TiempoAtencion":7,"MontoCompra":53.86,"Productos":3,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"No","Puntos":1159,"VisitasMes":1,"CSAT":4,"NPS":9,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":14,"Empleado":"Elena"},{"Fecha":"2026-05-08","Sucursal":"Centro","Ciudad":"Cochabamba","ClienteID":"C1096","TipoCliente":"VIP","Edad":56,"Genero":"M","Hora":"8:00","TiempoEspera":16,"TiempoAtencion":13,"MontoCompra":124.92,"Productos":6,"MetodoPago":"Efectivo","UsoCupon":"No","Fidelizacion":"Sí","Puntos":1082,"VisitasMes":7,"CSAT":4,"NPS":5,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Elena"},{"Fecha":"2026-05-09","Sucursal":"Norte","Ciudad":"Sucre","ClienteID":"C1097","TipoCliente":"Frecuente","Edad":37,"Genero":"M","Hora":"11:15","TiempoEspera":5,"TiempoAtencion":15,"MontoCompra":132.91,"Productos":5,"MetodoPago":"QR","UsoCupon":"No","Fidelizacion":"No","Puntos":734,"VisitasMes":1,"CSAT":4,"NPS":6,"Reclamo":"Sí","TipoReclamo":"Ninguno","TiempoResolucion":67,"Empleado":"Ana"},{"Fecha":"2026-05-10","Sucursal":"Sur","Ciudad":"La Paz","ClienteID":"C1098","TipoCliente":"VIP","Edad":30,"Genero":"M","Hora":"20:30","TiempoEspera":17,"TiempoAtencion":7,"MontoCompra":134.05,"Productos":6,"MetodoPago":"QR","UsoCupon":"Sí","Fidelizacion":"No","Puntos":257,"VisitasMes":6,"CSAT":5,"NPS":10,"Reclamo":"No","TipoReclamo":"Ninguno","TiempoResolucion":0,"Empleado":"Luis"},{"Fecha":"2026-05-11","Sucursal":"Norte","Ciudad":"Santa Cruz","ClienteID":"C1099","TipoCliente":"Frecuente","Edad":56,"Genero":"M","Hora":"17:15","TiempoEspera":11,"TiempoAtencion":12,"MontoCompra":122.52,"Productos":1,"MetodoPago":"Tarjeta","UsoCupon":"No","Fidelizacion":"Sí","Puntos":348,"VisitasMes":11,"CSAT":3,"NPS":10,"Reclamo":"Sí","TipoReclamo":"Cobro","TiempoResolucion":48,"Empleado":"Elena"}];
+/* ================= util ================= */
+const $=id=>document.getElementById(id);
+const fmt=n=>('Bs '+Math.round(n).toLocaleString('es-BO'));
+const f1=n=>n.toLocaleString('es-BO',{minimumFractionDigits:1,maximumFractionDigits:1});
+const pct=n=>Math.round(n*100)+'%';
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);const m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const MESES={ '2026-02':'Feb','2026-03':'Mar','2026-04':'Abr','2026-05':'May' };
+const FRANJA=h=>h<=11?'Mañana':h<=14?'Mediodía':h<=17?'Tarde':'Noche';
+const FRANJAS=['Mañana','Mediodía','Tarde','Noche'];
+const GEDAD=e=>e<=25?'18-25':e<=35?'26-35':e<=45?'36-45':e<=55?'46-55':'56-65';
+const GEDADES=['18-25','26-35','36-45','46-55','56-65'];
+DATA.forEach(r=>{r.Mes=r.Fecha.slice(0,7);r.H=parseInt(r.Hora.split(':')[0]);r.Franja=FRANJA(r.H);r.GE=GEDAD(r.Edad);r.Semana=(()=>{const d=new Date(r.Fecha+'T00:00:00');const s=new Date('2026-02-01T00:00:00');return Math.floor((d-s)/(7*864e5))+1})()});
+
+const C={azul:'#1F3864',azul2:'#2E74B5',esp:'#5A3A24',neu:'#C8C1B3',ok:'#2E7D32',warn:'#DE9B0E',bad:'#C62828',ink:'#17253F',muted:'#6E6A61'};
+Chart.defaults.font.family="'Inter',system-ui,sans-serif";
+Chart.defaults.font.size=10.5;
+Chart.defaults.color=C.muted;
+Chart.defaults.plugins.legend.display=false;
+Chart.defaults.animation.duration=250;
+
+/* ================= estado ================= */
+const state={page:'p1',filters:{},drillCity:null,evoMode:'M',objetivo:3200};
+const FKEYS=[['fMes','Mes'],['fCiudad','Ciudad'],['fSucursal','Sucursal'],['fTipo','TipoCliente'],['fFranja','Franja'],['fGenero','Genero'],['fFid','Fidelizacion'],['fCupon','UsoCupon'],['fPago','MetodoPago'],['fEmpleado','Empleado']];
+const FLBL={Mes:'Mes',Ciudad:'Ciudad',Sucursal:'Sucursal',TipoCliente:'Tipo',Franja:'Franja',Genero:'Género',Fidelizacion:'Fidelizado',UsoCupon:'Cupón',MetodoPago:'Pago',Empleado:'Empleado'};
+function fill(id,vals,labels){const s=$(id);vals.forEach((v,i)=>{const o=document.createElement('option');o.value=v;o.textContent=labels?labels[i]:v;s.appendChild(o)})}
+fill('fMes',Object.keys(MESES),Object.values(MESES).map((m,i)=>m+(m==='May'?' (parcial)':'')));
+fill('fCiudad',[...new Set(DATA.map(r=>r.Ciudad))].sort());
+fill('fSucursal',[...new Set(DATA.map(r=>r.Sucursal))].sort());
+fill('fTipo',['Frecuente','Nuevo','VIP']);
+fill('fFranja',FRANJAS);
+fill('fGenero',['F','M'],['Femenino','Masculino']);
+fill('fFid',['Sí','No']);
+fill('fCupon',['Sí','No']);
+fill('fPago',['Efectivo','QR','Tarjeta']);
+fill('fEmpleado',[...new Set(DATA.map(r=>r.Empleado))].sort());
+FKEYS.forEach(([id,k])=>$(id).addEventListener('change',e=>{setF(k,e.target.value||null)}));
+
+function setF(k,v){if(v==null)delete state.filters[k];else state.filters[k]=v;render()}
+function toggleF(k,v){state.filters[k]===v?delete state.filters[k]:state.filters[k]=v;render()}
+function clearF(){state.filters={};state.drillCity=null;render()}
+$('btnClear').onclick=clearF;
+const rows=()=>DATA.filter(r=>Object.entries(state.filters).every(([k,v])=>String(r[k])===v));
+
+/* ================= navegación ================= */
+function go(p){state.page=p;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+$('btnVistas').onclick=e=>{e.stopPropagation();$('vmenu').classList.toggle('open')};
+document.addEventListener('click',()=>$('vmenu').classList.remove('open'));
+document.querySelectorAll('#vmenu button').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v;state.filters={};state.drillCity=null;
+  if(v==='directorio'){state.evoMode='M';go('p1')}
+  if(v==='comercial'){state.evoMode='S';go('p2')}
+  if(v==='operativa'){state.filters.Franja='Noche';go('p3')}
+  if(v==='clientes'){go('p3');setTimeout(()=>$('riskTbl').scrollIntoView({behavior:'smooth',block:'center'}),300)}
+  render();
+});
+
+/* ================= métricas ================= */
+function metrics(R){
+  const n=R.length,ventas=R.reduce((s,r)=>s+r.MontoCompra,0);
+  const ticket=n?ventas/n:0;
+  const csat=mean(R.map(r=>r.CSAT));
+  const prom=n?R.filter(r=>r.NPS>=9).length/n:0, det=n?R.filter(r=>r.NPS<=6).length/n:0;
+  const nps=Math.round((prom-det)*100);
+  const rec=n?R.filter(r=>r.Reclamo==='Sí').length/n:0;
+  const recRows=R.filter(r=>r.Reclamo==='Sí');
+  const tres=mean(recRows.map(r=>r.TiempoResolucion));
+  const fid=R.filter(r=>r.Fidelizacion==='Sí'), nofid=R.filter(r=>r.Fidelizacion==='No');
+  const lift=(fid.length>=5&&nofid.length>=5)?(mean(fid.map(r=>r.MontoCompra))/mean(nofid.map(r=>r.MontoCompra))-1):null;
+  const cup=n?R.filter(r=>r.UsoCupon==='Sí').length/n:0;
+  const fidPct=n?fid.length/n:0;
+  return {n,ventas,ticket,csat,nps,det,prom,rec,tres,lift,cup,fidPct,recRows};
+}
+const METAS={nps:{v:0,lbl:'NPS ≥ 0'},rec:{v:.25,lbl:'Reclamos < 25%'},csat:{v:4.2,lbl:'CSAT ≥ 4,2'},tres:{v:20,lbl:'Resolución ≤ 20 min'},lift:{v:.08,lbl:'Lift ≥ +8%'}};
+
+/* ================= charts registry ================= */
+const CH={};
+function chart(id,cfg){if(CH[id])CH[id].destroy();CH[id]=new Chart($(id),cfg);return CH[id]}
+function tt(extra){return{callbacks:{label:ctx=>{const v=ctx.parsed.y??ctx.parsed.x??ctx.parsed;let base=(ctx.dataset.label?ctx.dataset.label+': ':'')+(typeof v==='number'?f1(v):v);const lines=[base];if(extra){const e=extra(ctx);if(e)lines.push(...e)}return lines}}}}
+function barColors(labels,selKey){const sel=state.filters[selKey];return labels.map(l=>sel==null?C.azul:(String(l)===sel?C.azul:C.neu))}
+
+/* ================= render ================= */
+function render(){
+  FKEYS.forEach(([id,k])=>$(id).value=state.filters[k]??'');
+  const chips=$('chips');chips.innerHTML='';
+  Object.entries(state.filters).forEach(([k,v])=>{
+    const c=document.createElement('span');c.className='chip';
+    c.innerHTML=`${FLBL[k]}: <b>${k==='Mes'?MESES[v]:v}</b>`;
+    const x=document.createElement('button');x.textContent='✕';x.onclick=()=>setF(k,null);c.appendChild(x);chips.appendChild(c);
+  });
+  const R=rows(),M=metrics(R);
+  $('fnote').textContent=`${M.n} transacciones en contexto · ${fmt(M.ventas)}`;
+  renderP1(R,M);renderP2(R,M);renderP3(R,M);renderP4();renderRail(R,M);
+}
+
+/* ---------- P1 ---------- */
+function kpiCard(t,v,u,sub,sem){return `<div class="card kpi"><h3>${t}</h3><div><span class="v num">${v}</span><span class="u">${u||''}</span></div><div class="sub"><span class="dot ${sem}"></span>${sub}</div></div>`}
+function renderP1(R,M){
+  const full=DATA.filter(r=>Object.entries(state.filters).filter(([k])=>k!=='Mes').every(([k,v])=>String(r[k])===v));
+  const mes=m=>full.filter(r=>r.Mes===m).reduce((s,r)=>s+r.MontoCompra,0);
+  const vFeb=mes('2026-02'),vMar=mes('2026-03'),vAbr=mes('2026-04'),vMay=mes('2026-05');
+  const varAbr=vMar?((vAbr/vMar-1)*100):0;
+  const liftTxt=M.lift==null?'—':((M.lift>=0?'+':'')+Math.round(M.lift*100)+'%');
+  $('kpis').innerHTML=
+    kpiCard('Ventas',Math.round(M.ventas).toLocaleString('es-BO'),'Bs',`<span class="delta ${varAbr>1?'up':varAbr<-1?'dn':'fl'}">${varAbr>=0?'▲':'▼'} ${f1(Math.abs(varAbr))}%</span>&nbsp;abr vs. mar`, vAbr>=state.objetivo?'ok':'warn')+
+    kpiCard('Ticket promedio',f1(M.ticket),'Bs','mediana del período: Bs 101', M.ticket>=100?'ok':'warn')+
+    kpiCard('NPS neto',M.nps,'',`${pct(M.det)} detractores`, M.nps>=METAS.nps.v?'ok':'bad')+
+    kpiCard('CSAT',f1(M.csat),'/5',`meta ≥ ${f1(METAS.csat.v)}`, M.csat>=METAS.csat.v?'ok':M.csat>=3.8?'warn':'warn')+
+    kpiCard('Reclamos',pct(M.rec),'',`meta < ${pct(METAS.rec.v)}`, M.rec<METAS.rec.v?'ok':'bad')+
+    kpiCard('Lift fidelización',liftTxt,'',M.lift==null?'muestra insuficiente':'no significativo (p=0,67)', M.lift!=null&&M.lift>=METAS.lift.v?'ok':'bad');
+
+  const parcial=('2026-05' in MESES)&&(!state.filters.Mes||state.filters.Mes==='2026-05');
+  $('mayflag').textContent=parcial?'⚠ mayo parcial: 11 de 31 días':'';
+  const meses=Object.keys(MESES).filter(m=>!state.filters.Mes||state.filters.Mes===m);
+  const vm=meses.map(mes),tm=meses.map(m=>{const rr=full.filter(r=>r.Mes===m);return rr.length?mean(rr.map(r=>r.MontoCompra)):0});
+  chart('chTrend',{data:{labels:meses.map(m=>MESES[m]+(m==='2026-05'?' ⚠':'')),datasets:[
+    {type:'bar',label:'Ventas',data:vm,backgroundColor:meses.map(m=>m==='2026-05'?'#9FB0CC':C.azul),borderRadius:6,order:2},
+    {type:'line',label:'Ticket',data:tm,yAxisID:'y2',borderColor:C.esp,backgroundColor:C.esp,pointRadius:3,tension:.3,order:1}]},
+    options:{plugins:{tooltip:tt(ctx=>ctx.dataset.type==='bar'?[`Meta: ${fmt(state.objetivo)}`,vm[ctx.dataIndex]>=state.objetivo?'✓ cumple objetivo':'✗ bajo objetivo']:null),annotation:undefined},
+    scales:{y:{grid:{color:'#EFEAE1'},ticks:{callback:v=>'Bs '+(v/1000)+'k'}},y2:{position:'right',grid:{display:false},ticks:{callback:v=>'Bs '+v}},x:{grid:{display:false}}}}});
+
+  // gauge
+  const cumpl=[Math.min(vAbr/state.objetivo,1)*.30, (M.nps>=0?1:Math.max(0,1+M.nps/50))*.25, (M.rec<=.25?1:Math.max(0,1-(M.rec-.25)/.5))*.25, Math.min(M.csat/4.2,1)*.20];
+  const salud=Math.round(cumpl.reduce((a,b)=>a+b,0)*100);
+  chart('chGauge',{type:'doughnut',data:{datasets:[{data:[salud,100-salud],backgroundColor:[salud>=70?C.ok:salud>=50?C.warn:C.bad,'#EFEAE1'],borderWidth:0,circumference:270,rotation:225,cutout:'72%'}]},options:{plugins:{tooltip:{enabled:false}},events:[]},
+    plugins:[{id:'txt',afterDraw(c){const{ctx,width,height}=c;ctx.save();ctx.font="800 26px Archivo";ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.fillText(salud,width/2,height/2+6);ctx.font="600 9px Inter";ctx.fillStyle=C.muted;ctx.fillText('/100',width/2,height/2+20);ctx.restore()}}]});
+  $('gaugeTxt').innerHTML=`Ponderación: 30% ventas vs. objetivo, 25% NPS, 25% reclamos, 20% CSAT.<br><b style="color:${C.ink}">Lectura: comercial estable, experiencia crítica.</b><br>El índice sube automáticamente al mover el objetivo o al cumplir metas.`;
+
+  // rankings
+  const bySuc=agg(R,'Sucursal'),byCiu=agg(R,'Ciudad');
+  rankChart('chSuc',bySuc,'Sucursal');
+  rankChart('chCiu',byCiu,'Ciudad');
+
+  // alertas
+  const al=[];
+  if(M.nps<METAS.nps.v)al.push({t:`NPS ${M.nps} (meta ≥ 0)`,d:`${pct(M.det)} de detractores en el contexto actual.`,i:'La recomendación neta negativa frena el crecimiento orgánico.',a:'Ver causas → Experiencia',go:'p3'});
+  if(M.rec>=METAS.rec.v)al.push({t:`Reclamos ${pct(M.rec)} (meta < 25%)`,d:'Dominados por errores de pedido y cobro.',i:`${pct(M.rec)} de las visitas registró un reclamo.`,a:'Activar R1 Cero Errores → Plan',go:'p4'});
+  if(M.lift!=null&&M.lift<METAS.lift.v)al.push({t:`Lift fidelización ${(M.lift>=0?'+':'')+Math.round(M.lift*100)}% (meta ≥ +8%)`,d:'Sin diferencia estadística vs. no fidelizados.',i:'Inversión promocional sin retorno demostrable.',a:'Rediseñar programa (R2) → Plan',go:'p4'});
+  if(M.tres>METAS.tres.v&&M.recRows.length)al.push({t:`Resolución ${Math.round(M.tres)} min (meta ≤ 20)`,d:'El cliente sufre el error dos veces.',i:'Detractores no recuperados en el momento de la falla.',a:'SLA de reclamos (R3) → Plan',go:'p4'});
+  $('alerts').innerHTML=al.length?al.slice(0,3).map((a,i)=>`<div class="alert" data-go="${a.go}"><b>🔴 ${a.t}</b><span>${a.d} ${a.i}</span><span class="act">${a.a} →</span></div>`).join(''):'<div class="alert none"><b>Sin alertas</b><span>Todas las metas se cumplen en el contexto filtrado.</span></div>';
+  document.querySelectorAll('#alerts .alert[data-go]').forEach(el=>el.onclick=()=>go(el.dataset.go));
+}
+function agg(R,key){const m={};R.forEach(r=>{m[r[key]]=(m[r[key]]||0)+r.MontoCompra});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+let lastClick={id:null,t:0,idx:-1};
+function rankChart(id,pairs,key){
+  const labels=pairs.map(p=>p[0]),vals=pairs.map(p=>p[1]);
+  const total=vals.reduce((a,b)=>a+b,0)||1;
+  chart(id,{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:barColors(labels,key),borderRadius:6}]},
+    options:{indexAxis:'y',onClick:(e,els,c)=>{if(!els.length)return;const i=els[0].index;const now=Date.now();
+      if(key==='Sucursal'&&lastClick.id===id&&lastClick.idx===i&&now-lastClick.t<420){openFicha(labels[i]);lastClick={id:null,t:0,idx:-1};return}
+      lastClick={id,t:now,idx:i};setTimeout(()=>{if(lastClick.id===id&&lastClick.idx===i&&Date.now()-lastClick.t>=400){toggleF(key,labels[i]);lastClick={id:null,t:0,idx:-1}}},430)},
+    plugins:{tooltip:tt(ctx=>[`Participación: ${pct(ctx.parsed.x/total)}`,key==='Sucursal'?'Doble clic: abrir ficha (drill-through)':'Clic: filtrar todo el tablero'])},
+    scales:{x:{grid:{color:'#EFEAE1'},ticks:{callback:v=>'Bs '+(v/1000)+'k'}},y:{grid:{display:false},ticks:{color:C.ink,font:{weight:600}}}}}});
+}
+
+/* ---------- P2 ---------- */
+$('tgM').onclick=()=>{state.evoMode='M';render()};
+$('tgS').onclick=()=>{state.evoMode='S';render()};
+function renderP2(R,M){
+  $('tgM').classList.toggle('on',state.evoMode==='M');
+  $('tgS').classList.toggle('on',state.evoMode==='S');
+  if(state.evoMode==='M'){
+    const meses=Object.keys(MESES);
+    const vm=meses.map(m=>R.filter(r=>r.Mes===m).reduce((s,r)=>s+r.MontoCompra,0));
+    chart('chEvo',{type:'line',data:{labels:meses.map(m=>MESES[m]+(m==='2026-05'?' ⚠':'')),datasets:[{data:vm,borderColor:C.azul,backgroundColor:'rgba(31,56,100,.08)',fill:true,tension:.3,pointRadius:3}]},options:{plugins:{tooltip:tt()},scales:{y:{grid:{color:'#EFEAE1'},ticks:{callback:v=>'Bs '+(v/1000)+'k'}},x:{grid:{display:false}}}}});
+  }else{
+    const sem={};R.forEach(r=>sem[r.Semana]=(sem[r.Semana]||0)+r.MontoCompra);
+    const ks=Object.keys(sem).map(Number).sort((a,b)=>a-b);
+    chart('chEvo',{type:'bar',data:{labels:ks.map(k=>'S'+k),datasets:[{data:ks.map(k=>sem[k]),backgroundColor:C.azul,borderRadius:4}]},options:{plugins:{tooltip:tt()},scales:{y:{grid:{color:'#EFEAE1'}},x:{grid:{display:false}}}}});
+  }
+  // pago
+  const pg=agg(R,'MetodoPago');
+  chart('chPago',{type:'doughnut',data:{labels:pg.map(p=>p[0]),datasets:[{data:pg.map(p=>p[1]),backgroundColor:[C.esp,C.azul,C.neu],borderWidth:2,borderColor:'#fff',cutout:'62%'}]},
+    options:{onClick:(e,els)=>{if(els.length)toggleF('MetodoPago',pg[els[0].index][0])},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:9,font:{size:10}}},tooltip:tt(ctx=>[`Participación: ${pct(ctx.parsed/(pg.reduce((s,p)=>s+p[1],0)||1))}`])}}});
+  // drill ciudad→sucursal
+  if(state.drillCity){
+    $('drillLbl').textContent=state.drillCity+' → sucursales · clic aquí para volver';$('drillLbl').style.cursor='pointer';
+    $('drillLbl').onclick=()=>{state.drillCity=null;render()};
+    const sub=agg(R.filter(r=>r.Ciudad===state.drillCity),'Sucursal');
+    chart('chDrill',{type:'bar',data:{labels:sub.map(p=>p[0]),datasets:[{data:sub.map(p=>p[1]),backgroundColor:C.azul2,borderRadius:6}]},
+      options:{onClick:(e,els)=>{if(els.length)openFicha(sub[els[0].index][0])},plugins:{tooltip:tt(()=>['Clic: ficha de sucursal'])},scales:{y:{grid:{color:'#EFEAE1'},ticks:{callback:v=>'Bs '+(v/1000)+'k'}},x:{grid:{display:false}}}}});
+  }else{
+    $('drillLbl').textContent='clic en ciudad = drill down';$('drillLbl').onclick=null;
+    const ci=agg(R,'Ciudad');
+    chart('chDrill',{type:'bar',data:{labels:ci.map(p=>p[0]),datasets:[{data:ci.map(p=>p[1]),backgroundColor:barColors(ci.map(p=>p[0]),'Ciudad'),borderRadius:6}]},
+      options:{onClick:(e,els)=>{if(els.length){state.drillCity=ci[els[0].index][0];render()}},plugins:{tooltip:tt(()=>['Clic: bajar a sucursales'])},scales:{y:{grid:{color:'#EFEAE1'},ticks:{callback:v=>'Bs '+(v/1000)+'k'}},x:{grid:{display:false}}}}});
+  }
+  // tipo cliente
+  const tp=['Frecuente','Nuevo','VIP'].map(t=>{const rr=R.filter(r=>r.TipoCliente===t);return[t,rr.length?mean(rr.map(r=>r.MontoCompra)):0]});
+  chart('chTipo',{type:'bar',data:{labels:tp.map(p=>p[0]+(p[0]==='VIP'?' ⚠':'')),datasets:[{data:tp.map(p=>p[1]),backgroundColor:tp.map(p=>p[0]==='VIP'?'#B0413E':barColors([p[0]],'TipoCliente')[0]),borderRadius:6}]},
+    options:{onClick:(e,els)=>{if(els.length)toggleF('TipoCliente',tp[els[0].index][0])},plugins:{tooltip:tt(ctx=>tp[ctx.dataIndex][0]==='VIP'?['Paradoja VIP: menor ticket que Frecuente','Recomendación: reclasificar por gasto (R2)']:['Clic: filtrar tablero'])},scales:{y:{grid:{color:'#EFEAE1'},ticks:{callback:v=>'Bs '+Math.round(v)}},x:{grid:{display:false}}}}});
+  // edad
+  const ed=GEDADES.map(g=>{const rr=R.filter(r=>r.GE===g);return[g,rr.length?mean(rr.map(r=>r.MontoCompra)):0]});
+  const best=ed.reduce((a,b)=>b[1]>a[1]?b:a,['',0])[0];
+  chart('chEdad',{type:'bar',data:{labels:ed.map(p=>p[0]+(p[0]===best?' ★':'')),datasets:[{data:ed.map(p=>p[1]),backgroundColor:ed.map(p=>p[0]===best?C.esp:C.neu),borderRadius:6}]},
+    options:{plugins:{tooltip:tt(ctx=>ed[ctx.dataIndex][0]===best?['Segmento de mayor valor del contexto']:null)},scales:{y:{grid:{color:'#EFEAE1'},ticks:{callback:v=>'Bs '+Math.round(v)}},x:{grid:{display:false}}}}});
+  // matriz fid×cupón
+  const cell=(f,c)=>{const rr=R.filter(r=>r.Fidelizacion===f&&r.UsoCupon===c);return{v:rr.length?mean(rr.map(r=>r.MontoCompra)):0,n:rr.length}};
+  const a=cell('Sí','Sí'),b=cell('Sí','No'),c2=cell('No','Sí'),d=cell('No','No');
+  const mx=[a,b,c2,d],mv=mx.map(x=>x.v),hi=Math.max(...mv),lo=Math.min(...mv.filter(v=>v>0));
+  const bg=x=>x.v===hi?'background:#EAF3EA;border:1px solid #BFDCBF':x.v===lo?'background:#FBEDED;border:1px solid #EFC7C7':'background:#F5F2EC;border:1px solid #E4DFD5';
+  $('mx2').innerHTML=`<div></div><div class="h">Con cupón</div><div class="h">Sin cupón</div>
+    <div class="h">Fidelizado</div><div class="c" style="${bg(a)}"><b class="num">Bs ${f1(a.v)}</b><span>n=${a.n}</span></div><div class="c" style="${bg(b)}"><b class="num">Bs ${f1(b.v)}</b><span>n=${b.n}</span></div>
+    <div class="h">No fidelizado</div><div class="c" style="${bg(c2)}"><b class="num">Bs ${f1(c2.v)}</b><span>n=${c2.n}</span></div><div class="c" style="${bg(d)}"><b class="num">Bs ${f1(d.v)}</b><span>n=${d.n}</span></div>`;
+  // género
+  const gn=['F','M'].map(g=>{const rr=R.filter(r=>r.Genero===g);return[g==='F'?'Femenino':'Masculino',rr.reduce((s,r)=>s+r.MontoCompra,0),g]});
+  chart('chGen',{type:'doughnut',data:{labels:gn.map(p=>p[0]),datasets:[{data:gn.map(p=>p[1]),backgroundColor:[C.azul2,C.azul],borderWidth:2,borderColor:'#fff',cutout:'62%'}]},
+    options:{onClick:(e,els)=>{if(els.length)toggleF('Genero',gn[els[0].index][2])},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:9,font:{size:10}}},tooltip:tt(ctx=>['Ticket F Bs 102 / M Bs 104: sin brecha relevante'])}}});
+  // fidelización
+  const nf=R.filter(r=>r.Fidelizacion==='Sí').length, nn=R.length-nf;
+  chart('chFid',{type:'doughnut',data:{labels:['Fidelizados','No fidelizados'],datasets:[{data:[nf,nn],backgroundColor:[C.esp,C.neu],borderWidth:2,borderColor:'#fff',cutout:'62%'}]},
+    options:{onClick:(e,els)=>{if(els.length)toggleF('Fidelizacion',els[0].index===0?'Sí':'No')},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:9,font:{size:10}}},tooltip:tt()}}});
+  $('liftNote').innerHTML=M.lift==null?'Muestra insuficiente para estimar el lift en este contexto.':`Adopción ${pct(M.fidPct)} · lift de ticket <b>${(M.lift>=0?'+':'')+Math.round(M.lift*100)}%</b> — adopción alta, valor incremental no demostrado.`;
+}
+
+/* ---------- P3 ---------- */
+function renderP3(R,M){
+  const esp=mean(R.map(r=>r.TiempoEspera)),ate=mean(R.map(r=>r.TiempoAtencion));
+  const kc=(t,v,u,meta,ok2)=>`<div class="card kpi"><h3>${t}</h3><div><span class="v num">${v}</span><span class="u">${u}</span></div><div class="sub"><span class="dot ${ok2?'ok':'bad'}"></span>meta: ${meta}</div></div>`;
+  $('expkpis').innerHTML=
+    kc('CSAT',f1(M.csat),'/5','≥ 4,2',M.csat>=4.2)+
+    kc('NPS neto',M.nps,'','≥ 0',M.nps>=0)+
+    kc('Tasa de reclamos',pct(M.rec),'','< 25%',M.rec<.25)+
+    kc('Resolución',M.recRows.length?Math.round(M.tres):'—','min','≤ 20 min',M.tres<=20&&M.recRows.length>0)+
+    `<div class="card kpi"><h3>Espera / Atención</h3><div><span class="v num">${f1(esp)}</span><span class="u">min</span><span class="v num" style="font-size:1.1rem;color:var(--muted)"> / ${f1(ate)} min</span></div><div class="sub"><span class="dot ok"></span>sin correlación con CSAT — no es la palanca</div></div>`;
+  $('expkpis').className='grid';$('expkpis').style.gridTemplateColumns='repeat(5,1fr)';
+
+  // heatmap
+  const sucs=[...new Set(DATA.map(r=>r.Sucursal))].sort();
+  let hm='<div></div>'+FRANJAS.map(f=>`<div class="col">${f}</div>`).join('');
+  sucs.forEach(s=>{hm+=`<div class="lab">${s}</div>`;FRANJAS.forEach(f=>{
+    const rr=R.filter(r=>r.Sucursal===s&&r.Franja===f);
+    if(!rr.length){hm+='<div class="cell" style="background:#F5F2EC;color:#B9B3A6">—</div>';return}
+    const v=mean(rr.map(r=>r.CSAT));
+    const col=v>=4?'#DDEEDD':v>=3.5?'#F3EAD3':v>=3?'#F6DBC8':'#F3C8C8';
+    const tx=v>=4?'#2E5D2E':v>=3?'#7A4A22':'#8E2626';
+    hm+=`<div class="cell" style="background:${col};color:${tx}" title="${s} · ${f} · n=${rr.length}">${f1(v)}</div>`});
+  });
+  $('hm').innerHTML=hm;
+
+  // embudo
+  const n=R.length,recl=R.filter(r=>r.Reclamo==='Sí');
+  const tip=recl.filter(r=>r.TipoReclamo!=='Ninguno'),fast=recl.filter(r=>r.TiempoResolucion>0&&r.TiempoResolucion<=30);
+  const steps=[['Visitas',n],['Con reclamo',recl.length],['Tipificados',tip.length],['Resueltos ≤30 min',fast.length]];
+  const mx0=n||1;
+  $('funnel').innerHTML=steps.map(([l,v])=>`<div class="fstep"><span>${l}</span><div><div class="bar" style="width:${Math.max(v/mx0*100,2)}%"></div></div><b class="num">${v}</b></div>`).join('');
+  $('funnelNote').textContent=recl.length?`Fugas: ${recl.length-tip.length} reclamos sin tipificar (${pct(recl.length?(recl.length-tip.length)/recl.length:0)}) y solo ${pct(recl.length?fast.length/recl.length:0)} resuelto en ≤30 min.`:'Sin reclamos en el contexto filtrado.';
+
+  // reclamos tipo
+  const tipos=['Pedido','Cobro','Demora'].map(t=>[t,recl.filter(r=>r.TipoReclamo===t).length]);
+  tipos.push(['Sin tipificar ⚠',recl.filter(r=>r.TipoReclamo==='Ninguno').length]);
+  chart('chRec',{type:'bar',data:{labels:tipos.map(t=>t[0]),datasets:[{data:tipos.map(t=>t[1]),backgroundColor:['#B0413E','#B0413E','#C77F3B',C.warn],borderRadius:6}]},
+    options:{onClick:(e,els)=>{if(els.length){const t=['Pedido','Cobro','Demora','Ninguno'][els[0].index];state.filters.Reclamo='Sí';toggleF('TipoReclamo',t)}},
+    plugins:{tooltip:tt(ctx=>ctx.dataIndex<2?['Error de proceso — foco del programa Cero Errores']:ctx.dataIndex===3?['Problema de gobernanza de datos (R3)']:null)},scales:{y:{grid:{color:'#EFEAE1'},ticks:{stepSize:2}},x:{grid:{display:false}}}}});
+
+  // scatter espera-CSAT
+  const pts=R.map(r=>({x:r.TiempoEspera,y:r.CSAT}));
+  const mx=mean(pts.map(p=>p.x)),my=mean(pts.map(p=>p.y));
+  let num=0,dx=0,dy=0;pts.forEach(p=>{num+=(p.x-mx)*(p.y-my);dx+=(p.x-mx)**2;dy+=(p.y-my)**2});
+  const rcorr=(dx&&dy)?num/Math.sqrt(dx*dy):0, slope=dx?num/dx:0, icpt=my-slope*mx;
+  const xs=[Math.min(...pts.map(p=>p.x),0),Math.max(...pts.map(p=>p.x),1)];
+  chart('chScat',{data:{datasets:[
+    {type:'scatter',data:pts,backgroundColor:'rgba(31,56,100,.45)',pointRadius:3.5},
+    {type:'line',data:xs.map(x=>({x,y:icpt+slope*x})),borderColor:C.bad,borderDash:[6,4],pointRadius:0,borderWidth:2}]},
+    options:{plugins:{tooltip:{enabled:false}},scales:{x:{title:{display:true,text:'Espera (min)'},grid:{display:false}},y:{min:1,max:5.4,title:{display:true,text:'CSAT'},grid:{color:'#EFEAE1'}}}}});
+  $('corrNote').innerHTML=`Correlación r = <b>${f1(rcorr)}</b>: prácticamente nula. La línea plana desmiente la hipótesis de que la espera causa la insatisfacción.`;
+
+  // resolución por sucursal (mediana + rango)
+  const rs=sucs.map(s=>{const rr=R.filter(r=>r.Sucursal===s&&r.Reclamo==='Sí').map(r=>r.TiempoResolucion);return{s,med:median(rr),min:rr.length?Math.min(...rr):0,max:rr.length?Math.max(...rr):0,n:rr.length}}).sort((a,b)=>b.med-a.med);
+  chart('chRes',{data:{labels:rs.map(x=>x.s),datasets:[
+    {type:'bar',label:'Rango',data:rs.map(x=>[x.min,x.max]),backgroundColor:'#E4DFD5',borderRadius:5,barPercentage:.45},
+    {type:'bar',label:'Mediana',data:rs.map(x=>[Math.max(x.med-1,0),x.med+1]),backgroundColor:C.azul,borderRadius:2,barPercentage:.75}]},
+    options:{indexAxis:'y',plugins:{tooltip:{callbacks:{label:ctx=>{const d=rs[ctx.dataIndex];return ctx.datasetIndex? [`Mediana: ${Math.round(d.med)} min (n=${d.n})`] : [`Rango: ${d.min}–${d.max} min`]}}}},
+    scales:{x:{grid:{color:'#EFEAE1'},title:{display:true,text:'minutos'},beginAtZero:true,suggestedMax:75},y:{grid:{display:false},ticks:{color:C.ink,font:{weight:600}}}}}});
+
+  // riesgo
+  const riesgo=R.filter(r=>r.NPS<=6&&r.CSAT<=3).sort((a,b)=>b.MontoCompra-a.MontoCompra);
+  const vr=riesgo.reduce((s,r)=>s+r.MontoCompra,0),vt=R.reduce((s,r)=>s+r.MontoCompra,0)||1;
+  $('riskSum').textContent=`${riesgo.length} clientes · ${fmt(vr)} (${pct(vr/vt)} de la venta del contexto) · ${riesgo.filter(r=>r.Fidelizacion==='Sí').length} fidelizados`;
+  $('riskTbl').innerHTML=`<tr><th>Cliente</th><th>Tipo</th><th>Ciudad · Sucursal</th><th class="r">Monto</th><th class="r">CSAT</th><th class="r">NPS</th><th>Reclamo</th><th>Fidelizado</th></tr>`+
+    riesgo.map(r=>`<tr><td><b>${r.ClienteID}</b></td><td>${r.TipoCliente}</td><td>${r.Ciudad} · ${r.Sucursal}</td><td class="r num">${fmt(r.MontoCompra)}</td><td class="r">${r.CSAT}</td><td class="r">${r.NPS}</td><td>${r.Reclamo==='Sí'?`<span class="pill bad">${r.TipoReclamo==='Ninguno'?'Sin tipo':r.TipoReclamo}</span>`:'—'}</td><td>${r.Fidelizacion==='Sí'?'<span class="pill warn">Sí — no protegido</span>':'No'}</td></tr>`).join('');
+}
+
+/* ---------- P4 ---------- */
+const PROBLEMAS=[
+  {n:'Errores de pedido y cobro',i:5,u:5,f:4,p:'ALTA'},
+  {n:'Cupones masivos sin ROI',i:4,u:4,f:5,p:'ALTA'},
+  {n:'Resolución lenta y sin tipificar',i:4,u:4,f:4,p:'ALTA'},
+  {n:'Segmentación VIP desalineada',i:4,u:3,f:4,p:'MEDIA'},
+  {n:'Brechas por sucursal y turno noche',i:3,u:3,f:3,p:'MEDIA'},
+  {n:'Gobernanza de datos',i:3,u:2,f:4,p:'MEDIA'},
+  {n:'Adopción de pago digital',i:2,u:1,f:3,p:'BAJA'}];
+const RECS=[
+  {t:'R1',h:'Programa «Cero Errores»',d:'Doble verificación de pedido en barra, confirmación en la app antes de preparar y auditoría diaria de cobros.',kpi:'Reclamos 46% → <25% · NPS ≥ 0',resp:'Operaciones',plazo:'90 días',prog:40},
+  {t:'R2',h:'Rediseño de la fidelización',d:'Congelar el cupón masivo; cupones segmentados por gasto o inactividad con test A/B; reclasificar VIP por gasto real.',kpi:'Lift de ticket ≥ +8% en tratados',resp:'Marketing + Comercial',plazo:'60 + 90 días',prog:15},
+  {t:'R3',h:'SLA de reclamos',d:'Resolución ≤20 min en sitio, tipificación obligatoria en sistema y tablero semanal por sucursal.',kpi:'Resolución 41 → ≤20 min · 100% tipificados',resp:'Operaciones + TI',plazo:'30 días',prog:30},
+  {t:'R4',h:'Desempeño balanceado del equipo',d:'Scorecard 50% venta / 50% experiencia, coaching cruzado y refuerzo del turno noche.',kpi:'CSAT por empleado ≥ 3,6 · CSAT noche ≥ 3,6',resp:'RR.HH. + Operaciones',plazo:'60 días',prog:10},
+  {t:'R5',h:'Gobernanza de datos',d:'Historial longitudinal por cliente, visitas transaccionales y detalle de producto por ticket.',kpi:'% clientes con ≥2 visitas registradas',resp:'TI + BI',plazo:'120 días',prog:5}];
+const PLAN=[
+  ['Doble verificación de pedido y auditoría de cobros','Operaciones','30 días','% errores pedido/cobro','Errores −50%','En curso'],
+  ['Suspender cupón masivo + test A/B segmentado','Marketing','60 días','Lift ticket test vs. control','Lift ≥ +8%','No iniciado'],
+  ['SLA de reclamos con tipificación obligatoria','Operaciones + TI','30 días','T. resolución · % tipificados','≤20 min · 100%','En curso'],
+  ['Reclasificar VIP por gasto real','Comercial','45 días','% beneficios al decil top','Beneficios alineados','No iniciado'],
+  ['Scorecard 50/50 y coaching cruzado','RR.HH.','60 días','CSAT por empleado','Todos ≥ 3,6','No iniciado'],
+  ['Refuerzo protocolo turno noche','Operaciones','45 días','CSAT franja noche','3,34 → ≥3,6','No iniciado'],
+  ['Historial longitudinal + detalle de producto','TI + BI','120 días','% clientes con ≥2 visitas','LTV y ROI medibles','No iniciado'],
+  ['Dashboard único + comité mensual','BI + Gcia. Gral.','30 días','Adopción del tablero','Una fuente de verdad','Completado']];
+let p4done=false;
+function renderP4(){
+  if(p4done)return;p4done=true;
+  chart('chMx',{type:'bubble',data:{datasets:PROBLEMAS.map(p=>({label:p.n,data:[{x:p.i,y:p.u,r:5+p.f*2.4}],backgroundColor:p.p==='ALTA'?'rgba(198,40,40,.75)':p.p==='MEDIA'?'rgba(222,155,14,.75)':'rgba(46,125,50,.7)'}))},
+    options:{plugins:{tooltip:{callbacks:{label:ctx=>{const p=PROBLEMAS[ctx.datasetIndex];return[p.n,`Impacto ${p.i} · Urgencia ${p.u} · Factibilidad ${p.f}`,`Prioridad ${p.p}`]}}}},
+    scales:{x:{min:0.5,max:5.5,title:{display:true,text:'Impacto →'},grid:{color:'#EFEAE1'},ticks:{stepSize:1}},y:{min:0.5,max:5.5,title:{display:true,text:'Urgencia →'},grid:{color:'#EFEAE1'},ticks:{stepSize:1}}}},
+    plugins:[{id:'quad',beforeDraw(c){const{ctx,chartArea:a,scales:{x,y}}=c;ctx.save();ctx.fillStyle='rgba(198,40,40,.06)';const x3=x.getPixelForValue(3.5),y3=y.getPixelForValue(3.5);ctx.fillRect(x3,a.top,a.right-x3,y3-a.top);ctx.fillStyle='#8E262640';ctx.font='600 9px Inter';ctx.fillText('ACTUAR YA',a.right-62,a.top+12);ctx.restore()}}]});
+  const B=[['Reclamos',46,25,'%',60],['NPS neto',-11,0,'',null,'nps'],['CSAT',3.57,4.2,'/5',5],['Lift ticket',4,8,'%',12],['Resolución',41,20,'min',60]];
+  $('bullets').innerHTML=B.map(([l,v,m,u,max,mode])=>{
+    let wV,wM;
+    if(mode==='nps'){wV=Math.max(0,(v+50)/100*100);wM=(m+50)/100*100}
+    else{wV=Math.min(v/max*100,100);wM=Math.min(m/max*100,100)}
+    return `<div class="bullet"><span>${l}</span><div class="tr"><i style="width:${wV}%"></i><em style="left:${wM}%"></em></div><b class="num">${v}${u} → ${m}${u}</b></div>`}).join('');
+  $('recs').innerHTML=RECS.map(r=>`<div class="rec"><span class="tag">${r.t}</span><h4>${r.h}</h4><p>${r.d}</p>
+    <div class="meta"><span>KPI: <b>${r.kpi}</b></span><span>Resp.: <b>${r.resp}</b></span><span>Plazo: <b>${r.plazo}</b></span></div>
+    <div class="prog" title="Avance simulado ${r.prog}%"><i style="width:${r.prog}%"></i></div></div>`).join('');
+  $('planTbl').innerHTML=`<tr><th>Acción</th><th>Responsable</th><th>Plazo</th><th>Indicador</th><th>Resultado esperado</th><th>Estado</th></tr>`+
+    PLAN.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td><span class="pill ${p[5]==='Completado'?'ok':p[5]==='En curso'?'warn':'bad'}">${p[5]}</span></td></tr>`).join('');
+}
+
+/* ---------- Rail: insights IA + metas ---------- */
+function renderRail(R,M){
+  const ins=[];
+  const ctx=Object.keys(state.filters).length?'en el contexto filtrado':'a nivel cadena';
+  if(M.n<5){ins.push({s:'warn',t:'Muestra pequeña ('+M.n+' transacciones): interpretar con cautela.',go:'p1'})}
+  if(M.nps<0)ins.push({s:'bad',t:`NPS ${M.nps} ${ctx}: ${pct(M.det)} de detractores.`,go:'p3'});
+  if(M.rec>=.25&&M.recRows.length){
+    const tip={};M.recRows.forEach(r=>{if(r.TipoReclamo!=='Ninguno')tip[r.TipoReclamo]=(tip[r.TipoReclamo]||0)+1});
+    const top=Object.entries(tip).sort((a,b)=>b[1]-a[1])[0];
+    ins.push({s:'bad',t:`Reclamos ${pct(M.rec)}${top?`; tipo dominante: ${top[0]}`:''}.`,go:'p3'});
+  }
+  if(M.lift!=null&&M.lift<.08)ins.push({s:'bad',t:`Cupón/fidelización sin lift de ticket (${(M.lift>=0?'+':'')+Math.round(M.lift*100)}%) — margen regalado.`,go:'p2'});
+  const noc=R.filter(r=>r.Franja==='Noche');
+  if(noc.length>=5&&mean(noc.map(r=>r.CSAT))<mean(R.map(r=>r.CSAT))-0.1)ins.push({s:'warn',t:`Turno noche: ${pct(noc.length/(M.n||1))} del tráfico con CSAT ${f1(mean(noc.map(r=>r.CSAT)))}.`,go:'p3'});
+  const sinTipo=M.recRows.filter(r=>r.TipoReclamo==='Ninguno').length;
+  if(sinTipo>=3)ins.push({s:'warn',t:`${sinTipo} reclamos sin tipificar: gobernanza de datos (R3/R5).`,go:'p4'});
+  // mejor segmento
+  let best=null;GEDADES.forEach(g=>{const rr=R.filter(r=>r.GE===g);if(rr.length>=5){const t=mean(rr.map(r=>r.MontoCompra));if(!best||t>best.t)best={g,t,n:rr.length}}});
+  if(best)ins.push({s:'ok',t:`Segmento ${best.g}: ticket Bs ${f1(best.t)} — el de mayor valor; foco de la promoción dirigida.`,go:'p2'});
+  if(state.filters.Sucursal){
+    const all=metrics(DATA);
+    ins.unshift({s:M.ticket>=all.ticket?'ok':'warn',t:`${state.filters.Sucursal}: ticket Bs ${f1(M.ticket)} (${M.ticket>=all.ticket?'▲':'▼'} vs. cadena Bs ${f1(all.ticket)}).`,go:'p1'});
+  }
+  $('insights').innerHTML=ins.slice(0,5).map(i=>`<div class="i" data-go="${i.go}"><span class="dot ${i.s}"></span><span>${i.t}</span></div>`).join('')||'<div class="i"><span class="dot ok"></span><span>Sin señales críticas en el contexto.</span></div>';
+  document.querySelectorAll('#insights .i[data-go]').forEach(el=>el.onclick=()=>go(el.dataset.go));
+
+  const mm=[['NPS ≥ 0',M.nps>=0,`${M.nps}`],['Reclamos < 25%',M.rec<.25,pct(M.rec)],['CSAT ≥ 4,2',M.csat>=4.2,f1(M.csat)],['Resolución ≤ 20 min',M.recRows.length?M.tres<=20:true,M.recRows.length?Math.round(M.tres)+' min':'—'],['Lift ≥ +8%',M.lift!=null&&M.lift>=.08,M.lift==null?'—':(M.lift>=0?'+':'')+Math.round(M.lift*100)+'%']];
+  $('miniMetas').innerHTML=mm.map(([l,ok2,v])=>`<div style="display:flex;align-items:center;gap:8px"><span class="dot ${ok2?'ok':'bad'}"></span><span style="flex:1">${l}</span><b class="num">${v}</b></div>`).join('');
+}
+
+/* ---------- objetivo (what-if) ---------- */
+$('objRange').addEventListener('input',e=>{state.objetivo=+e.target.value;$('objVal').textContent=fmt(state.objetivo);render()});
+
+/* ---------- ficha (drill-through) ---------- */
+function openFicha(suc){
+  const R=DATA.filter(r=>r.Sucursal===suc && (!state.filters.Ciudad||r.Ciudad===state.filters.Ciudad));
+  const M=metrics(R),A=metrics(DATA);
+  $('mTitle').textContent='Ficha de sucursal — '+suc+(state.filters.Ciudad?' ('+state.filters.Ciudad+')':' (todas las ciudades)');
+  const crit=(M.nps<0?1:0)+(M.rec>=.25?1:0)+(M.csat<4.2?1:0);
+  $('mSem').className='dot sem '+(crit>=2?'bad':crit===1?'warn':'ok');
+  const cmp=(v,a,inv)=>{const up=inv?v<a:v>a;return `<span style="color:${up?C.ok:C.bad};font-weight:700">${up?'▲':'▼'}</span> vs. cadena ${typeof a==='number'?f1(a):a}`};
+  $('mKpis').innerHTML=
+    `<div class="card"><h3>Ventas</h3><div class="v num">${fmt(M.ventas)}</div><div class="cmp">${pct(M.ventas/(A.ventas||1))} del total</div></div>`+
+    `<div class="card"><h3>Ticket</h3><div class="v num">Bs ${f1(M.ticket)}</div><div class="cmp">${cmp(M.ticket,A.ticket)}</div></div>`+
+    `<div class="card"><h3>CSAT</h3><div class="v num">${f1(M.csat)}</div><div class="cmp">${cmp(M.csat,A.csat)}</div></div>`+
+    `<div class="card"><h3>NPS</h3><div class="v num">${M.nps}</div><div class="cmp">${cmp(M.nps,A.nps)}</div></div>`+
+    `<div class="card"><h3>Reclamos</h3><div class="v num">${pct(M.rec)}</div><div class="cmp">${cmp(M.rec,A.rec,true)} (${pct(A.rec)})</div></div>`+
+    `<div class="card"><h3>Resolución</h3><div class="v num">${M.recRows.length?Math.round(M.tres):'—'}<span style="font-size:.7rem"> min</span></div><div class="cmp">${M.recRows.length?cmp(M.tres,A.tres,true):''}</div></div>`;
+  const meses=Object.keys(MESES);
+  chart('mTrend',{type:'bar',data:{labels:meses.map(m=>MESES[m]+(m==='2026-05'?' ⚠':'')),datasets:[{data:meses.map(m=>R.filter(r=>r.Mes===m).reduce((s,r)=>s+r.MontoCompra,0)),backgroundColor:C.azul,borderRadius:6}]},options:{plugins:{tooltip:tt()},scales:{y:{grid:{color:'#EFEAE1'}},x:{grid:{display:false}}}}});
+  const recl=R.filter(r=>r.Reclamo==='Sí');
+  const tipos=[['Pedido',0],['Cobro',0],['Demora',0],['Sin tipo',0]];
+  recl.forEach(r=>{const i=r.TipoReclamo==='Pedido'?0:r.TipoReclamo==='Cobro'?1:r.TipoReclamo==='Demora'?2:3;tipos[i][1]++});
+  chart('mRec',{type:'bar',data:{labels:tipos.map(t=>t[0]),datasets:[{data:tipos.map(t=>t[1]),backgroundColor:['#B0413E','#B0413E','#C77F3B',C.warn],borderRadius:6}]},options:{plugins:{tooltip:tt()},scales:{y:{grid:{color:'#EFEAE1'},ticks:{stepSize:1}},x:{grid:{display:false}}}}});
+  const emps={};R.forEach(r=>{(emps[r.Empleado]=emps[r.Empleado]||[]).push(r)});
+  const empRows=Object.entries(emps).map(([e,rr])=>({e,v:rr.reduce((s,r)=>s+r.MontoCompra,0),n:rr.length,cs:mean(rr.map(r=>r.CSAT)),rc:rr.filter(r=>r.Reclamo==='Sí').length/rr.length})).sort((a,b)=>b.v-a.v);
+  $('mEmp').innerHTML='<tr><th>Empleado</th><th class="r">Ventas</th><th class="r">Ticket</th><th class="r">CSAT</th><th class="r">% Recl.</th></tr>'+
+    empRows.map(d=>`<tr><td><b>${d.e}</b></td><td class="r num">${fmt(d.v)}</td><td class="r num">${f1(d.v/d.n)}</td><td class="r" style="color:${d.cs>=3.6?C.ok:C.bad};font-weight:700">${f1(d.cs)}</td><td class="r">${pct(d.rc)}</td></tr>`).join('');
+  const riesgo=R.filter(r=>r.NPS<=6&&r.CSAT<=3);
+  $('mRisk').innerHTML='<tr><th>Cliente</th><th>Tipo</th><th class="r">Monto</th><th class="r">CSAT</th><th class="r">NPS</th></tr>'+
+    (riesgo.length?riesgo.map(r=>`<tr><td><b>${r.ClienteID}</b></td><td>${r.TipoCliente}</td><td class="r num">${fmt(r.MontoCompra)}</td><td class="r">${r.CSAT}</td><td class="r">${r.NPS}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--muted)">Sin clientes en riesgo en esta sucursal.</td></tr>');
+  $('mask').classList.add('open');
+}
+$('mClose').onclick=()=>$('mask').classList.remove('open');
+$('mask').addEventListener('click',e=>{if(e.target===$('mask'))$('mask').classList.remove('open')});
+
+render();
+
+</script>
+</body>
+</html>
